@@ -160,18 +160,13 @@ is found).
 
 ## Upstream
 
-All the Stipple and pktkit tickets filed while scaffolding are closed and
-released (Stipple 0.0.10, pktkit 0.1.14). Found since, in Stipple 0.0.10:
+What the scaffold was waiting for has shipped: Stipple 0.0.10 (stipple#67
+to #72, tracked in
+[stipple#73](https://github.com/KarpelesLab/stipple/issues/73)) and pktkit
+0.1.14 (pktkit-rs#12 to #14). Found since, and worked around here:
 
-- `permission::request(Permission::Notifications)` never asks on Android
-  13 and later: notifications report as disabled until they are allowed,
-  which it takes for a refusal. The app asks through the activity itself
-  (`KynVpnService.askNotifications`).
-- A process started for a service has no `JavaVM` in Stipple before
-  Android 12 (see M2).
-- A simulator build whose entitlements file has a restricted entitlement
-  (ours: `com.apple.developer.networking.networkextension`) doesn't launch:
-  the entitlements are signed into the ad hoc signature, which macOS
-  refuses. Stipple master links most of them into the executable instead
-  but still signs the file's in. For the simulator, package with master's
-  scripts and sign again with the app group only (see the README).
+| Ticket | What | Workaround |
+|---|---|---|
+| [stipple#103](https://github.com/KarpelesLab/stipple/issues/103) | Android 13+: `permission::request(Notifications)` never asks | `KynVpnService.askNotifications` asks through the activity and polls for the answer |
+| [stipple#104](https://github.com/KarpelesLab/stipple/issues/104) | A service-only process has no `JavaVM` in Stipple before Android 12 | `nativeInit` enters through Stipple's `Files_onCreate` (see M2) |
+| [stipple#105](https://github.com/KarpelesLab/stipple/issues/105) | A simulator build with a restricted entitlement doesn't launch | Sign again with the app group only (see the README) |
