@@ -50,14 +50,10 @@ pub fn view(state: &State, cx: &mut Cx<State>) -> Element {
         form.push(problem(cx, error));
     }
     form.push(submit);
-    form.push(
-        row(vec![
-            link(cx, t("signin.forgot"), FORGOT_URL),
-            spacer(),
-            link(cx, t("signin.create"), CREATE_URL),
-        ])
-        .gap(theme.spacing.md),
-    );
+    // One under the other: side by side they don't fit a narrow phone in
+    // every language.
+    form.push(link(cx, t("signin.forgot"), FORGOT_URL));
+    form.push(link(cx, t("signin.create"), CREATE_URL));
     #[cfg(feature = "test-token")]
     if !state.signing_in {
         let handle = handle.clone();

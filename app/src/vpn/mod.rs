@@ -11,6 +11,8 @@ use std::sync::Arc;
 
 #[cfg(target_os = "android")]
 mod android;
+#[cfg(target_os = "ios")]
+mod ios;
 mod preview;
 
 pub use preview::Preview;
@@ -67,7 +69,11 @@ pub fn platform_control(store: &kynvpn_core::Store) -> Arc<dyn VpnControl> {
         let _ = store;
         Arc::new(android::AndroidVpn::new())
     }
-    #[cfg(not(target_os = "android"))]
+    #[cfg(target_os = "ios")]
+    {
+        Arc::new(ios::IosVpn::new(store.clone()))
+    }
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     {
         Arc::new(Preview::new(store.clone()))
     }

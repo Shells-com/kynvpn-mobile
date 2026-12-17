@@ -7,6 +7,8 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 publish = false
+# `cargo run -p kynvpn`: the app, not the iOS extension.
+default-run = "kynvpn"
 
 [lib]
 name = "kynvpn"
@@ -41,6 +43,9 @@ serde_json.workspace = true
 kynvpn-tunnel.workspace = true
 libc.workspace = true
 
+[target.'cfg(target_os = "ios")'.dependencies]
+pktkit.workspace = true
+
 [target.'cfg(target_os = "android")'.dependencies]
 jni-sys.workspace = true
 
@@ -59,6 +64,21 @@ minimum-os = "15.0"
 device-family = ["iphone", "ipad"]
 # WireGuard (ChaCha20-Poly1305, Curve25519) is not exempt the way HTTPS is.
 uses-encryption = true
+# The container the app and the tunnel extension share (settings, the
+# status), which is also the keychain group their secrets are in.
+app-groups = ["group.com.kynvpn.app"]
+entitlements = "ios/app.entitlements"
+
+# The Packet Tunnel extension, where the tunnel runs: PlugIns/Tunnel.appex,
+# bundle id com.kynvpn.app.tunnel, its class registered by src/ios/provider.rs.
+# Signed for a device with STIPPLE_IOS_PROVISIONING_PROFILE_TUNNEL.
+[[package.metadata.stipple.ios.extension]]
+name = "Tunnel"
+bin = "tunnel"
+point = "com.apple.networkextension.packet-tunnel"
+principal-class = "PacketTunnelProvider"
+app-groups = true
+entitlements = "ios/tunnel.entitlements"
 
 [package.metadata.stipple.android]
 lib-name = "kynvpn"

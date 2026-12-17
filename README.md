@@ -16,6 +16,7 @@ your own.
 | `crates/kynvpn-tunnel` | The WireGuard engine (pktkit's `wg::Handler` between a TUN device and a UDP socket) and the session that keeps a tunnel up: connect, reconnect, network changes |
 | `app` | The Stipple app (`cdylib` for Android, binary for iOS and a desktop preview) and the bridge to each platform's VPN service |
 | `app/android` | `KynVpnService` (Java) and its manifest entry, packaged by `cargo stipple` |
+| `app/src/ios`, `app/ios` | The iOS Packet Tunnel extension and the entitlements |
 | `app/i18n` | The app's strings: English, French, Japanese |
 | `docs/PLAN.md` | Architecture and what is left to do |
 
@@ -70,6 +71,34 @@ feature adds a "Use the test account" button to the sign-in screen, for
 development builds only.
 
 `adb logcat -s kynvpn` shows what the tunnel is doing on Android.
+
+### iOS
+
+The tunnel runs in a Packet Tunnel extension (`PlugIns/Tunnel.appex`),
+which only a device runs. Both app ids (`com.kynvpn.app`,
+`com.kynvpn.app.tunnel`) need the Network Extensions capability and the
+app group `group.com.kynvpn.app` in the developer account, and a
+provisioning profile each:
+
+```sh
+STIPPLE_IOS_SIGN_IDENTITY="Apple Development: …" \
+STIPPLE_IOS_PROVISIONING_PROFILE=app.mobileprovision \
+STIPPLE_IOS_PROVISIONING_PROFILE_TUNNEL=tunnel.mobileprovision \
+    cargo stipple ios
+```
+
+The simulator runs the app but not the tunnel. With Stipple 0.0.10 a
+simulator build doesn't launch as packaged (the Network Extension
+entitlement in an ad hoc signature is refused); sign it again with the app
+group alone:
+
+```sh
+cargo stipple ios --simulator --features test-token
+codesign -f -s - --entitlements groups.plist "…/Kyn VPN.app/PlugIns/Tunnel.appex"
+codesign -f -s - --entitlements groups.plist "…/Kyn VPN.app"     # groups.plist: only com.apple.security.application-groups
+SIMCTL_CHILD_KYNVPN_TEST=signin,connect xcrun simctl launch booted com.kynvpn.app
+SIMCTL_CHILD_KYNVPN_TUNNEL_SELFTEST=1 xcrun simctl spawn booted "…/Tunnel.appex/tunnel"
+```
 
 ## License
 

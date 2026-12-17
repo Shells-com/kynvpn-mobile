@@ -133,6 +133,7 @@ dependencies = [
  "kynvpn-core",
  "kynvpn-tunnel",
  "libc",
+ "pktkit",
  "serde_json",
  "stipple",
 ]

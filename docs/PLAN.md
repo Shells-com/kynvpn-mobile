@@ -113,21 +113,32 @@ handshake test, Stipple app with a preview controller. Builds for
       through one; a `platform::android::set_java_vm` upstream would be
       cleaner).
 
-### M3: iOS
-Blocked on stipple#69 (building the `.appex`, app groups).
-- [ ] Packet Tunnel extension: a Rust executable whose principal class is an
-      `NEPacketTunnelProvider` subclass registered with the Objective-C runtime;
-      `setTunnelNetworkSettings`, the utun fd (`FdTun::with_af_header`) or
-      `packetFlow`, start the engine.
-- [ ] `NWPathMonitor` in the extension → `Tunnel::rebind`.
-- [ ] `IosVpnControl`: `NETunnelProviderManager` load/save/start/stop,
-      status from `NEVPNStatusDidChange`.
-- [ ] Configuration handed to the extension through the app group; the
-      private key through a shared keychain access group (stipple#70).
-- [ ] On-demand rules (the iOS take on always-on); `includeAllNetworks`
-      for a kill switch.
-- [ ] Testing on physical devices (Network Extensions don't run in the
-      simulator).
+### M3: iOS (written; builds and packages; not yet run on a device)
+Network Extensions don't run in the simulator, so the tunnel itself has
+never run on iOS. What has: the app in the simulator (sign-in, the token in
+the Keychain through the shared access group, the VPN manager reached and
+its refusal shown), and the extension's self-test there
+(`KYNVPN_TUNNEL_SELFTEST=1`: the class registers and answers its selectors,
+the network settings are accepted by their classes, the shared container
+is found).
+- [x] Packet Tunnel extension (`app/src/ios/provider.rs`): a
+      `NEPacketTunnelProvider` subclass registered with the Objective-C
+      runtime; `setTunnelNetworkSettings`; the utun fd
+      (`FdTun::with_af_header`); the same `Session` as Android.
+- [x] `nw_path_monitor` in the extension → a new socket and a handshake.
+- [x] `IosVpn` (`app/src/vpn/ios.rs`): `NETunnelProviderManager`
+      load/save/start/stop, status from `NEVPNStatusDidChange`, the status
+      file in the app group, and messages to the running extension.
+- [x] Settings and the status through the app group's container; secrets
+      through the app group as keychain access group.
+- [x] On-demand rules; `includeAllNetworks` as the kill switch;
+      `excludeLocalNetworks` for LAN access.
+- [ ] **A device.** Needs the app ids `com.kynvpn.app` and
+      `com.kynvpn.app.tunnel` in the developer account with the Network
+      Extensions capability and the app group `group.com.kynvpn.app`, and a
+      provisioning profile for each. Expect to fix things there: the block
+      and message signatures were written from the headers, not run.
+- [ ] The extension's memory under load (iOS allows it about 50 MB).
 
 ### M4: Account and servers (done)
 - [x] The account API, the signed server list and key registration
@@ -158,3 +169,9 @@ released (Stipple 0.0.10, pktkit 0.1.14). Found since, in Stipple 0.0.10:
   (`KynVpnService.askNotifications`).
 - A process started for a service has no `JavaVM` in Stipple before
   Android 12 (see M2).
+- A simulator build whose entitlements file has a restricted entitlement
+  (ours: `com.apple.developer.networking.networkextension`) doesn't launch:
+  the entitlements are signed into the ad hoc signature, which macOS
+  refuses. Stipple master links most of them into the executable instead
+  but still signs the file's in. For the simulator, package with master's
+  scripts and sign again with the app group only (see the README).

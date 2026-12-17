@@ -9,6 +9,9 @@
 #[cfg(target_os = "android")]
 mod android;
 pub mod i18n;
+#[cfg(target_os = "ios")]
+#[macro_use]
+pub mod ios;
 pub mod model;
 pub mod platform;
 pub mod ui;
@@ -82,7 +85,69 @@ pub fn app_with_theme(svc: Arc<Services>, theme: Theme) -> App<State> {
     // What may have changed since the last run.
     let first = handle.clone();
     handle.update(move |s| s.refresh(&first));
+    #[cfg(feature = "test-token")]
+    scripted(&handle);
     app
+}
+
+/// Development builds only: `KYNVPN_TEST=signin` signs in with the test
+/// account at start, and `KYNVPN_TEST=signin,connect` then turns the VPN
+/// on, for the iOS simulator, which has no way to tap from a script
+/// (`SIMCTL_CHILD_KYNVPN_TEST=… xcrun simctl launch …`). What happens is
+/// printed, and written to `kynvpn-test.log` in the temporary directory.
+#[cfg(feature = "test-token")]
+fn scripted(handle: &AppHandle<State>) {
+    fn note(line: &str) {
+        use std::io::Write;
+        println!("kynvpn-test: {line}");
+        let path = std::env::temp_dir().join("kynvpn-test.log");
+        if let Ok(mut f) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(path)
+        {
+            let _ = writeln!(f, "{line}");
+        }
+    }
+    let Ok(script) = std::env::var("KYNVPN_TEST") else {
+        return;
+    };
+    let connect = script.split(',').any(|s| s == "connect");
+    if !script.split(',').any(|s| s == "signin") {
+        return;
+    }
+    let again = handle.clone();
+    handle.after(Duration::from_secs(1), move |s| {
+        note(&format!("start: signed_in={}", s.signed_in));
+        if !s.signed_in {
+            s.sign_in_with_test_token(&again);
+        }
+        let poll = again.clone();
+        again.every(Duration::from_secs(1), {
+            let mut step = 0;
+            let mut last = String::new();
+            move |s: &mut State| {
+                if step == 0 && !s.signing_in {
+                    note(&format!(
+                        "signed_in={} error={:?} regions={}",
+                        s.signed_in,
+                        s.sign_in_error,
+                        s.regions.len()
+                    ));
+                    step = 1;
+                    if s.signed_in && connect {
+                        s.toggle_vpn();
+                    }
+                }
+                let now = format!("{:?} {:?}", s.status.state, s.status.error);
+                if step == 1 && now != last {
+                    note(&format!("status: {now}"));
+                    last = now;
+                }
+                let _ = &poll;
+            }
+        });
+    });
 }
 
 pub fn main() {
