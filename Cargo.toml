@@ -11,8 +11,8 @@ repository = "https://github.com/Shells-com/kynvpn-mobile"
 
 [workspace.dependencies]
 kynvpn-core = { path = "crates/kynvpn-core" }
-pktkit = { version = "0.1.11", default-features = false, features = ["wg"] }
-stipple = "0.0.9"
+pktkit = { version = "0.1.14", default-features = false, features = ["wg"] }
+stipple = "0.0.10"
 base64 = "0.23"
 thiserror = "2"
 libc = "0.2"

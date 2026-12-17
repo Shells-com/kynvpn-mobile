@@ -42,14 +42,14 @@ Workspace, core model with `wg-quick` import, engine with a localhost
 handshake test, Stipple app with a preview controller. Builds for
 `aarch64-linux-android` and `aarch64-apple-ios`.
 
-### M1: Engine for production
-- [ ] Event-driven timers: sleep until the next WireGuard deadline instead
-      of a 100 ms tick (pktkit#12). Replace `FdTun`'s poll timeout with a wake
-      pipe at the same time, so an idle tunnel doesn't wake up at all.
-- [ ] Counters and last handshake from pktkit once pktkit#13 lands (we keep
-      our own until then).
-- [ ] Re-resolve the endpoint on network change and on handshake failure;
-      endpoint IPv6.
+### M1: Engine for production (done)
+- [x] Event-driven timers: the timer thread sleeps until
+      `Handler::next_timer_deadline`, and the I/O threads block on their
+      descriptors with a wake pipe, so an idle tunnel doesn't wake up at all.
+- [x] Counters and last handshake from pktkit.
+- [x] A lost session is handshaken again when there is traffic; the endpoint
+      can be changed (`Tunnel::set_endpoint`) after resolving it again;
+      IPv6 endpoints.
 - [ ] Batch reads and writes (`recvmmsg`/`sendmmsg` on Android) if profiling
       on a phone calls for it.
 - [ ] A Linux test harness: the engine on a real TUN (pktkit `tuntap`) against

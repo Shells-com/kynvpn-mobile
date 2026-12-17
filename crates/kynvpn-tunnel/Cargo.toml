@@ -12,6 +12,4 @@ publish = false
 kynvpn-core = { path = "../kynvpn-core" }
 pktkit.workspace = true
 thiserror.workspace = true
-
-[target.'cfg(unix)'.dependencies]
 libc.workspace = true

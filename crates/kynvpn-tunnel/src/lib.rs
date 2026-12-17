@@ -15,23 +15,33 @@
 //! When the network changes (Wi-Fi to cellular), the platform layer makes a
 //! new socket and calls [`Tunnel::rebind`]; the WireGuard session survives.
 
-mod engine;
-#[cfg(unix)]
-mod tun;
+//!
+//! The engine is Unix only (it waits with `poll(2)`), which is every
+//! platform the tunnel runs on.
 
-pub use engine::{Stats, Tunnel, TunnelError, TunnelEvent};
-#[cfg(unix)]
+#![cfg(unix)]
+
+mod engine;
+mod tun;
+mod wake;
+
+pub use engine::{Stats, Tunnel, TunnelError, TunnelEvent, bind_socket_for, resolve_endpoint};
 pub use tun::FdTun;
+pub use wake::{Ready, Waker};
 
 use std::io;
-use std::time::Duration;
 
 /// The OS's side of the tunnel: whole IP packets, one per call.
 pub trait TunDevice: Send + Sync + 'static {
-    /// Read one packet into `buf`. `Ok(None)` when nothing arrived within
-    /// `timeout`, so the engine can notice it's being stopped.
-    fn read(&self, buf: &mut [u8], timeout: Duration) -> io::Result<Option<usize>>;
+    /// Read one packet into `buf`, waiting for it. `Ok(None)` when
+    /// [`wake`](Self::wake) was called instead; `Ok(Some(0))` when there was
+    /// nothing after all.
+    fn read(&self, buf: &mut [u8]) -> io::Result<Option<usize>>;
 
     /// Write one packet.
     fn write(&self, packet: &[u8]) -> io::Result<()>;
+
+    /// Make a [`read`](Self::read) that is waiting, or the next one, return
+    /// `Ok(None)`: the engine is stopping.
+    fn wake(&self);
 }

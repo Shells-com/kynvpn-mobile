@@ -6,39 +6,43 @@
 //! - **timers** runs the WireGuard timers (handshake retries, rekeys,
 //!   keepalives).
 //!
+//! None of them polls. The I/O threads block until there is a packet (or a
+//! [`Waker`] says to stop or to pick up a new socket), and the timer thread
+//! sleeps until the handler's next deadline, which is `None` for an idle
+//! tunnel with no persistent keepalive: such a tunnel doesn't wake the CPU.
+//!
 //! The socket sits behind a lock so [`Tunnel::rebind`] can swap it when the
-//! phone changes networks; both I/O threads pick the new one up within one
-//! poll interval.
+//! phone changes networks.
 
 use crate::TunDevice;
+use crate::wake::{Ready, Waker};
 use kynvpn_core::TunnelConfig;
 use pktkit::wg::{self, Handler, NoisePublicKey, PacketType, TimerAction};
 use std::collections::VecDeque;
 use std::io;
-use std::net::{SocketAddr, UdpSocket};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, RwLock};
+use std::net::{SocketAddr, ToSocketAddrs, UdpSocket};
+use std::os::fd::AsRawFd;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Condvar, Mutex, RwLock};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant, SystemTime};
 
-/// How long a blocking read waits before checking whether to stop.
-const POLL: Duration = Duration::from_millis(250);
-/// How often the WireGuard timers run. pktkit asks for ~100 ms; this is the
-/// battery cost to remove once it can say when the next timer is due
-/// (https://github.com/KarpelesLab/pktkit-rs/issues/12).
-const TIMER_TICK: Duration = Duration::from_millis(100);
-const MAINTENANCE_EVERY: Duration = Duration::from_secs(10);
-/// Packets held while the first handshake completes.
+/// Packets held while a handshake completes.
 const PENDING_MAX: usize = 64;
 /// Largest datagram: an encrypted packet at any MTU we'd configure.
 const BUF: usize = 65535;
+/// The shortest the timer thread sleeps. The handler's deadline is "never
+/// later than the timer it stands for" and may be earlier, so a deadline
+/// that a poll doesn't clear must not become a busy loop.
+const MIN_SLEEP: Duration = Duration::from_millis(10);
 
 /// Something the UI should hear about.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TunnelEvent {
     /// A handshake with the server completed (first connect, or a rekey).
     HandshakeComplete,
-    /// The server didn't answer handshakes for about 90 s.
+    /// The server didn't answer handshakes for about 90 s. The engine tries
+    /// again when there is traffic to send, or on [`Tunnel::handshake`].
     HandshakeFailed,
     /// An I/O thread hit an error it couldn't get past and stopped.
     Error(String),
@@ -47,6 +51,8 @@ pub enum TunnelEvent {
 /// Traffic counters, for the connection screen.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Stats {
+    /// Bytes received from the server, as WireGuard messages (what `wg show`
+    /// calls "transfer").
     pub rx_bytes: u64,
     pub tx_bytes: u64,
     /// Wall-clock time of the last completed handshake.
@@ -61,17 +67,56 @@ pub enum TunnelError {
     Io(#[from] io::Error),
 }
 
+/// Resolve a `host:port` endpoint (also `[v6]:port`) to an address, IPv4
+/// first: a phone's IPv4 is the path more likely to pass UDP.
+///
+/// This is a blocking DNS lookup. The platform layer calls it where the
+/// lookup can't go into the tunnel being set up.
+pub fn resolve_endpoint(endpoint: &str) -> Result<SocketAddr, TunnelError> {
+    let err = || TunnelError::Resolve(endpoint.to_string());
+    let addrs: Vec<SocketAddr> = endpoint.to_socket_addrs().map_err(|_| err())?.collect();
+    addrs
+        .iter()
+        .find(|a| a.is_ipv4())
+        .or(addrs.first())
+        .copied()
+        .ok_or_else(err)
+}
+
+/// An unconnected UDP socket of `endpoint`'s family, on any port.
+pub fn bind_socket_for(endpoint: &SocketAddr) -> io::Result<UdpSocket> {
+    match endpoint {
+        SocketAddr::V4(_) => UdpSocket::bind("0.0.0.0:0"),
+        SocketAddr::V6(_) => UdpSocket::bind("[::]:0"),
+    }
+}
+
+/// What the timer thread is doing, for the threads that arm timers.
+enum TimerState {
+    /// Running the timers; it reads the deadline again if `rung`.
+    Working,
+    /// Asleep until then (`None`: until rung).
+    Sleeping(Option<Instant>),
+}
+
+struct TimerSleep {
+    state: TimerState,
+    rung: bool,
+}
+
 struct Inner {
     handler: Arc<Handler>,
     peer: NoisePublicKey,
-    endpoint: SocketAddr,
+    endpoint: RwLock<SocketAddr>,
     socket: RwLock<Arc<UdpSocket>>,
+    /// Interrupts the inbound thread's wait on the socket.
+    socket_waker: Waker,
     tun: Arc<dyn TunDevice>,
     stop: AtomicBool,
-    rx_bytes: AtomicU64,
-    tx_bytes: AtomicU64,
-    last_handshake: Mutex<Option<SystemTime>>,
+    failed: AtomicBool,
     pending: Mutex<VecDeque<Vec<u8>>>,
+    timer: Mutex<TimerSleep>,
+    timer_cv: Condvar,
     on_event: Box<dyn Fn(TunnelEvent) + Send + Sync>,
 }
 
@@ -85,8 +130,9 @@ impl Tunnel {
     /// Bring the tunnel up and send the first handshake.
     ///
     /// `endpoint` is the server's address, resolved by the caller (outside
-    /// the tunnel, see [`kynvpn_core::PeerConfig::endpoint`]). `socket` must
-    /// already be protected from the tunnel's routes on Android.
+    /// the tunnel, see [`resolve_endpoint`]). `socket` must be of the
+    /// endpoint's family ([`bind_socket_for`]) and, on Android, already
+    /// protected from the tunnel's routes.
     pub fn start(
         cfg: &TunnelConfig,
         endpoint: SocketAddr,
@@ -102,74 +148,125 @@ impl Tunnel {
             None => handler.add_peer(peer),
         }
         handler.set_persistent_keepalive(&peer, cfg.peer.persistent_keepalive);
-        socket.set_read_timeout(Some(POLL))?;
+        socket.set_nonblocking(true)?;
 
         let inner = Arc::new(Inner {
             handler,
             peer,
-            endpoint,
+            endpoint: RwLock::new(endpoint),
             socket: RwLock::new(Arc::new(socket)),
+            socket_waker: Waker::new()?,
             tun,
             stop: AtomicBool::new(false),
-            rx_bytes: AtomicU64::new(0),
-            tx_bytes: AtomicU64::new(0),
-            last_handshake: Mutex::new(None),
+            failed: AtomicBool::new(false),
             pending: Mutex::new(VecDeque::new()),
+            timer: Mutex::new(TimerSleep {
+                state: TimerState::Working,
+                rung: false,
+            }),
+            timer_cv: Condvar::new(),
             on_event: Box::new(on_event),
         });
 
         let init = inner.handler.initiate_handshake(&peer)?;
         inner.send(&init);
 
-        let spawn = |name: &str, f: fn(&Inner)| {
-            let i = inner.clone();
-            std::thread::Builder::new()
-                .name(name.into())
-                .spawn(move || f(&i))
+        let mut tunnel = Self {
+            inner,
+            threads: Vec::new(),
         };
-        let threads = vec![
-            spawn("kyn-out", Inner::outbound)?,
-            spawn("kyn-in", Inner::inbound)?,
-            spawn("kyn-timers", Inner::timers)?,
-        ];
-        Ok(Self { inner, threads })
+        for (name, f) in [
+            ("kyn-out", Inner::outbound as fn(&Inner)),
+            ("kyn-in", Inner::inbound),
+            ("kyn-timers", Inner::timers),
+        ] {
+            let i = tunnel.inner.clone();
+            // If a later spawn fails, dropping `tunnel` stops the earlier ones.
+            let t = std::thread::Builder::new()
+                .name(name.into())
+                .spawn(move || f(&i))?;
+            tunnel.threads.push(t);
+        }
+        Ok(tunnel)
     }
 
     /// Switch to a new UDP socket after a network change. The session
     /// carries on; a keepalive goes out at once so the server learns our new
-    /// address without waiting for traffic.
+    /// address without waiting for traffic (or, with no session, a
+    /// handshake is started).
     pub fn rebind(&self, socket: UdpSocket) -> io::Result<()> {
-        socket.set_read_timeout(Some(POLL))?;
+        socket.set_nonblocking(true)?;
         *self.inner.socket.write().expect("socket lock") = Arc::new(socket);
-        if let Ok(ka) = self.inner.handler.generate_keepalive(&self.inner.peer) {
-            self.inner.send(&ka);
-        }
+        self.inner.socket_waker.wake();
+        self.nudge();
         Ok(())
     }
 
-    pub fn stats(&self) -> Stats {
-        Stats {
-            rx_bytes: self.inner.rx_bytes.load(Ordering::Relaxed),
-            tx_bytes: self.inner.tx_bytes.load(Ordering::Relaxed),
-            last_handshake: *self.inner.last_handshake.lock().expect("stats lock"),
+    /// Change the server's address (the endpoint's name resolved again).
+    /// The socket must be of the same family; use [`rebind`](Self::rebind)
+    /// first when it isn't.
+    pub fn set_endpoint(&self, endpoint: SocketAddr) {
+        *self.inner.endpoint.write().expect("endpoint lock") = endpoint;
+        self.nudge();
+    }
+
+    pub fn endpoint(&self) -> SocketAddr {
+        self.inner.endpoint()
+    }
+
+    /// Start a handshake now, if there is no session: after
+    /// [`TunnelEvent::HandshakeFailed`], when the network is back.
+    pub fn handshake(&self) {
+        if !self.is_connected() {
+            self.nudge();
         }
     }
 
+    /// Tell the server where we are: a keepalive on a live session, else a
+    /// handshake (through the timers, which pace them).
+    fn nudge(&self) {
+        let i = &self.inner;
+        // With no session this fails, having asked the timers for a
+        // handshake.
+        if let Ok(ka) = i.handler.generate_keepalive(&i.peer) {
+            i.send(&ka);
+        }
+        i.timer_armed();
+    }
+
+    pub fn stats(&self) -> Stats {
+        let info = self.inner.handler.get_peer_info(&self.inner.peer);
+        info.map_or_else(Stats::default, |p| Stats {
+            rx_bytes: p.rx_bytes,
+            tx_bytes: p.tx_bytes,
+            last_handshake: p.last_handshake_time,
+        })
+    }
+
+    /// Whether there is a session to send on right now.
     pub fn is_connected(&self) -> bool {
         self.inner.handler.has_session(&self.inner.peer)
     }
 
-    /// Stop the threads and wait for them (at most one poll interval).
+    /// Stop the threads and wait for them.
     pub fn stop(mut self) {
         self.shutdown();
     }
 
     fn shutdown(&mut self) {
-        self.inner.stop.store(true, Ordering::Relaxed);
+        let i = &self.inner;
+        i.stop.store(true, Ordering::SeqCst);
+        i.tun.wake();
+        i.socket_waker.wake();
+        {
+            let mut st = i.timer.lock().expect("timer lock");
+            st.rung = true;
+            i.timer_cv.notify_all();
+        }
         for t in self.threads.drain(..) {
             let _ = t.join();
         }
-        let _ = self.inner.handler.close();
+        let _ = i.handler.close();
     }
 }
 
@@ -181,44 +278,70 @@ impl Drop for Tunnel {
 
 impl Inner {
     fn stopped(&self) -> bool {
-        self.stop.load(Ordering::Relaxed)
+        self.stop.load(Ordering::SeqCst)
     }
 
     fn socket(&self) -> Arc<UdpSocket> {
         self.socket.read().expect("socket lock").clone()
     }
 
+    fn endpoint(&self) -> SocketAddr {
+        *self.endpoint.read().expect("endpoint lock")
+    }
+
     fn send(&self, datagram: &[u8]) {
         // Losing a datagram is normal on a phone (no route for a moment
         // during a network change); WireGuard's timers recover.
-        let _ = self.socket().send_to(datagram, self.endpoint);
+        let _ = self.socket().send_to(datagram, self.endpoint());
     }
 
+    /// Report an error the tunnel can't get past, once.
     fn fail(&self, what: &str, e: io::Error) {
-        (self.on_event)(TunnelEvent::Error(format!("{what}: {e}")));
+        if !self.stopped() && !self.failed.swap(true, Ordering::SeqCst) {
+            (self.on_event)(TunnelEvent::Error(format!("{what}: {e}")));
+        }
+    }
+
+    /// Called after anything that may have moved the handler's next deadline
+    /// earlier (see `Handler::next_timer_deadline`): wake the timer thread
+    /// if it would otherwise sleep past it.
+    fn timer_armed(&self) {
+        let deadline = self.handler.next_timer_deadline();
+        let mut st = self.timer.lock().expect("timer lock");
+        let ring = match (&st.state, deadline) {
+            (TimerState::Working, _) => true,
+            (TimerState::Sleeping(_), None) => false,
+            (TimerState::Sleeping(None), Some(_)) => true,
+            (TimerState::Sleeping(Some(until)), Some(d)) => d < *until,
+        };
+        if ring && !st.rung {
+            st.rung = true;
+            self.timer_cv.notify_one();
+        }
     }
 
     fn outbound(&self) {
         let mut buf = vec![0u8; BUF];
         while !self.stopped() {
-            let n = match self.tun.read(&mut buf, POLL) {
+            let n = match self.tun.read(&mut buf) {
                 Ok(Some(n)) if n > 0 => n,
                 Ok(_) => continue,
                 Err(e) => return self.fail("tun read", e),
             };
             let packet = &buf[..n];
-            if self.handler.has_session(&self.peer) {
-                if let Ok(ct) = self.handler.encrypt(packet, &self.peer) {
-                    self.tx_bytes.fetch_add(n as u64, Ordering::Relaxed);
-                    self.send(&ct);
+            match self.handler.encrypt(packet, &self.peer) {
+                Ok(ct) => self.send(&ct),
+                Err(_) => {
+                    // No session (yet, or any more): encrypt() asked the
+                    // timers for a handshake. Hold the packet for it.
+                    let mut q = self.pending.lock().expect("pending lock");
+                    if q.len() == PENDING_MAX {
+                        q.pop_front();
+                    }
+                    q.push_back(packet.to_vec());
                 }
-            } else {
-                let mut q = self.pending.lock().expect("pending lock");
-                if q.len() == PENDING_MAX {
-                    q.pop_front();
-                }
-                q.push_back(packet.to_vec());
             }
+            self.timer_armed();
         }
     }
 
@@ -226,51 +349,55 @@ impl Inner {
         let mut buf = vec![0u8; BUF];
         while !self.stopped() {
             let socket = self.socket();
-            let (n, from) = match socket.recv_from(&mut buf) {
-                Ok(v) => v,
-                Err(e)
-                    if matches!(
-                        e.kind(),
-                        io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut
-                    ) =>
-                {
+            match self.socket_waker.wait(socket.as_raw_fd()) {
+                // Stopping, or a new socket: look again.
+                Ok(Ready::Woken) => continue,
+                Ok(Ready::Fd) => {}
+                Err(e) => return self.fail("udp wait", e),
+            }
+            // Take everything that's there before waiting again.
+            loop {
+                let (n, from) = match socket.recv_from(&mut buf) {
+                    Ok(v) => v,
+                    Err(e) if e.kind() == io::ErrorKind::WouldBlock => break,
+                    Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+                    // ICMP errors (port unreachable, no route) surface here
+                    // on some systems; they aren't the socket failing.
+                    Err(_) => break,
+                };
+                if from != self.endpoint() {
                     continue;
                 }
-                // A socket replaced by rebind() may error once it's dropped.
-                Err(_) if !Arc::ptr_eq(&socket, &self.socket()) => continue,
-                Err(e) => return self.fail("udp recv", e),
-            };
-            if from != self.endpoint {
-                continue;
-            }
-            let Ok(r) = self.handler.process_packet(&buf[..n], &from) else {
-                continue;
-            };
-            match r.ty {
-                PacketType::TransportData => {
-                    self.rx_bytes
-                        .fetch_add(r.data.len() as u64, Ordering::Relaxed);
-                    if let Err(e) = self.tun.write(&r.data) {
-                        return self.fail("tun write", e);
-                    }
+                self.received(&buf[..n], &from);
+                if self.stopped() {
+                    return;
                 }
-                PacketType::HandshakeResponse => {
-                    if !r.response.is_empty() {
-                        self.send(&r.response);
-                    }
-                    *self.last_handshake.lock().expect("stats lock") = Some(SystemTime::now());
-                    self.flush_pending();
-                    (self.on_event)(TunnelEvent::HandshakeComplete);
-                }
-                PacketType::CookieReply => self.send(&r.response),
-                PacketType::CookieReceived => {
-                    if let Ok(init) = self.handler.initiate_handshake(&self.peer) {
-                        self.send(&init);
-                    }
-                }
-                PacketType::Keepalive => {}
             }
         }
+    }
+
+    fn received(&self, datagram: &[u8], from: &SocketAddr) {
+        let Ok(r) = self.handler.process_packet(datagram, from) else {
+            return;
+        };
+        match r.ty {
+            PacketType::TransportData => {
+                if let Err(e) = self.tun.write(&r.data) {
+                    self.fail("tun write", e);
+                }
+            }
+            PacketType::HandshakeResponse => {
+                if !r.response.is_empty() {
+                    self.send(&r.response);
+                }
+                self.flush_pending();
+                (self.on_event)(TunnelEvent::HandshakeComplete);
+            }
+            PacketType::CookieReply => self.send(&r.response),
+            // The timers retry the handshake, now with the cookie.
+            PacketType::CookieReceived | PacketType::Keepalive => {}
+        }
+        self.timer_armed();
     }
 
     fn flush_pending(&self) {
@@ -282,16 +409,16 @@ impl Inner {
             .collect();
         for p in queued {
             if let Ok(ct) = self.handler.encrypt(&p, &self.peer) {
-                self.tx_bytes.fetch_add(p.len() as u64, Ordering::Relaxed);
                 self.send(&ct);
             }
         }
     }
 
     fn timers(&self) {
-        let mut last_maintenance = Instant::now();
-        while !self.stopped() {
-            std::thread::sleep(TIMER_TICK);
+        loop {
+            if self.stopped() {
+                return;
+            }
             for action in self.handler.poll_timers() {
                 match action {
                     TimerAction::SendHandshake { packet, .. }
@@ -300,13 +427,44 @@ impl Inner {
                         self.pending.lock().expect("pending lock").clear();
                         (self.on_event)(TunnelEvent::HandshakeFailed);
                     }
+                    // Non-exhaustive: an action added later has nothing we
+                    // know to send.
                     _ => {}
                 }
             }
-            if last_maintenance.elapsed() >= MAINTENANCE_EVERY {
-                self.handler.maintenance();
-                last_maintenance = Instant::now();
+            self.handler.maintenance();
+
+            let mut st = self.timer.lock().expect("timer lock");
+            if st.rung {
+                // Armed while we were working: the deadline may be due.
+                st.rung = false;
+                continue;
             }
+            // Read under the lock: a timer armed from here on finds us
+            // Sleeping and compares with this deadline.
+            let deadline = self
+                .handler
+                .next_timer_deadline()
+                .map(|d| d.max(Instant::now() + MIN_SLEEP));
+            st.state = TimerState::Sleeping(deadline);
+            while !st.rung && !self.stopped() {
+                match deadline {
+                    None => st = self.timer_cv.wait(st).expect("timer lock"),
+                    Some(d) => {
+                        let now = Instant::now();
+                        if now >= d {
+                            break;
+                        }
+                        st = self
+                            .timer_cv
+                            .wait_timeout(st, d - now)
+                            .expect("timer lock")
+                            .0;
+                    }
+                }
+            }
+            st.rung = false;
+            st.state = TimerState::Working;
         }
     }
 }
