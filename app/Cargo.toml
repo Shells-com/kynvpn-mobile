@@ -17,18 +17,42 @@ crate-type = ["cdylib", "rlib"]
 name = "kynvpn"
 path = "src/main.rs"
 
+# The iOS Packet Tunnel extension (PlugIns/Tunnel.appex), where the tunnel
+# runs on iOS. Elsewhere it only says what it is.
+[[bin]]
+name = "tunnel"
+path = "src/bin/tunnel.rs"
+
+[features]
+# A "Use the test account" button on the sign-in screen, which signs in with
+# the token the backend hands out for testing (as the desktop client's
+# tests/live-api/check.py does). For development builds only:
+#   cargo stipple android --features test-token
+test-token = []
+
 [dependencies]
 kynvpn-core.workspace = true
 stipple.workspace = true
+serde_json.workspace = true
+
+# The tunnel runs inside the app's process on Android and in the extension
+# on iOS; the desktop preview pretends.
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+kynvpn-tunnel.workspace = true
+libc.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni-sys.workspace = true
 
 [package.metadata.stipple]
 id = "com.kynvpn.app"
-name = "kynvpn"
+name = "Kyn VPN"
 build = 1
 icon = "icons/app.svg"
 icon-background = "#0f1720"
 orientations = ["portrait"]
-languages = ["en"]
+# The first is the development language; each has a catalog in i18n/.
+languages = ["en", "fr", "ja"]
 
 [package.metadata.stipple.ios]
 minimum-os = "15.0"
@@ -39,7 +63,11 @@ uses-encryption = true
 [package.metadata.stipple.android]
 lib-name = "kynvpn"
 min-sdk = 24
-permissions = ["INTERNET", "ACCESS_NETWORK_STATE", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_SYSTEM_EXEMPTED", "POST_NOTIFICATIONS"]
+permissions = ["INTERNET", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_SYSTEM_EXEMPTED", "POST_NOTIFICATIONS"]
+# ACCESS_NETWORK_STATE: the offline banner, and the service's own watch on
+# the networks under the tunnel.
+network = true
 splash-background = "#0f1720"
-# The VpnService needs our own Java class and a <service> in the manifest;
-# both wait on https://github.com/KarpelesLab/stipple/issues/67 (docs/PLAN.md, M2).
+# KynVpnService, and its <service> entry.
+java = "android/java"
+manifest-fragment = "android/manifest-fragment.xml"

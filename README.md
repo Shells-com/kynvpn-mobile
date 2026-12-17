@@ -1,32 +1,76 @@
 # kynvpn-mobile
 
-The kynvpn app for Android and iOS: a WireGuard VPN client written in Rust,
+The Kyn VPN app for Android and iOS: a WireGuard VPN client written in Rust,
 with the UI on [Stipple](https://github.com/KarpelesLab/stipple) and
 WireGuard from [pktkit](https://github.com/KarpelesLab/pktkit-rs).
+
+It signs in to a Kyn VPN account, lists the locations, and connects to one
+(or to the fastest); or it connects with a WireGuard configuration file of
+your own.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `crates/kynvpn-core` | Platform-neutral model: keys, tunnel configuration (`wg-quick` import), config sources |
-| `crates/kynvpn-tunnel` | The WireGuard engine: pktkit's `wg::Handler` between a TUN device and a UDP socket |
+| `crates/kynvpn-core` | Platform-neutral logic: keys, tunnel configuration (`wg-quick` import), the account API and the signed server list, settings and secrets, routes |
+| `crates/kynvpn-tunnel` | The WireGuard engine (pktkit's `wg::Handler` between a TUN device and a UDP socket) and the session that keeps a tunnel up: connect, reconnect, network changes |
 | `app` | The Stipple app (`cdylib` for Android, binary for iOS and a desktop preview) and the bridge to each platform's VPN service |
-| `platform/android`, `platform/ios` | The platform VPN service code (Android `VpnService`, iOS Packet Tunnel extension); coming in M2 and M3 |
-| `docs/PLAN.md` | Architecture and the work plan |
+| `app/android` | `KynVpnService` (Java) and its manifest entry, packaged by `cargo stipple` |
+| `app/i18n` | The app's strings: English, French, Japanese |
+| `docs/PLAN.md` | Architecture and what is left to do |
 
-## Building
+## Building and testing
 
 ```sh
-cargo test                 # core and engine (the engine test runs a WireGuard server on localhost)
+cargo test                 # everything that runs on the host, no network
 cargo run -p kynvpn        # desktop preview of the UI, with a pretend tunnel
-cargo check --target aarch64-linux-android --workspace
-cargo check --target aarch64-apple-ios --workspace
+cargo clippy --workspace --all-targets
+cargo check --workspace --target aarch64-linux-android
+cargo check --workspace --target aarch64-apple-ios
 ```
 
-Packaging uses Stipple's `cargo-stipple` (`android`, `ios`), reading
-`[package.metadata.stipple]` in `app/Cargo.toml`. The VPN service can't be
-packaged yet; see docs/PLAN.md.
+`cargo test` covers the configuration parser, the API client against a fake
+backend, the server list's signature, the engine and the session against a
+real WireGuard responder on localhost, and the app itself driven without a
+window (`app/tests/ui.rs`; `KYNVPN_SCREENSHOTS=dir` keeps a PNG of each
+screen).
+
+Two more tests talk to production with the backend's test token, and are
+not run by default:
+
+```sh
+cargo test -p kynvpn-core   --test live -- --ignored    # the API, the list, key registration
+cargo test -p kynvpn-tunnel --test live -- --ignored    # a handshake with a production server
+```
+
+The servers answer the test account's handshakes but carry none of its
+traffic. To see traffic go through a tunnel, run the test server: a
+WireGuard server with real Internet access behind it (userspace NAT, no
+root), which prints a configuration to import in the app.
+
+```sh
+cargo run -p kynvpn-tunnel --example testserver -- 10.0.2.2 > test.conf   # 10.0.2.2: the Android emulator's host
+adb push test.conf /sdcard/Download/
+```
+
+## Packaging
+
+With Stipple's packaging tool (`cargo install stipple`), in `app/`:
+
+```sh
+cargo stipple android                         # .aab for Google Play, and a universal APK
+cargo stipple android --abi arm64-v8a --features test-token   # a development build
+cargo stipple ios                             # .app and .ipa
+```
+
+It reads `[package.metadata.stipple]` in `app/Cargo.toml`. The Android
+build needs the SDK (`ANDROID_HOME`), an NDK and a JDK; signing keys come
+from the environment (see Stipple's `docs/packaging.md`). The `test-token`
+feature adds a "Use the test account" button to the sign-in screen, for
+development builds only.
+
+`adb logcat -s kynvpn` shows what the tunnel is doing on Android.
 
 ## License
 
-GPL-3.0-or-later, like the kynvpn desktop client. See [LICENSE](LICENSE).
+GPL-3.0-or-later, like the Kyn VPN desktop client. See [LICENSE](LICENSE).

@@ -9,31 +9,70 @@
         │ Android: JNI                     │ iOS: NETunnelProviderManager
 ┌───────▼─────────────────┐    ┌───────────▼───────────────────┐
 │ KynVpnService (Java,    │    │ Packet Tunnel extension       │
-│ platform/android)       │    │ (.appex, platform/ios)        │
-│ VpnService.Builder,     │    │ NEPacketTunnelProvider,       │
-│ protect(), foreground   │    │ NWPathMonitor                 │
+│ app/android)            │    │ (Tunnel.appex, app/src/bin)   │
+│ VpnService.Builder,     │    │ NEPacketTunnelProvider        │
+│ protect(), foreground   │    │                               │
 │ notification            │    │                               │
 └───────┬─────────────────┘    └───────────┬───────────────────┘
         └──────────────┬───────────────────┘
           ┌────────────▼────────────┐
-          │ kynvpn-tunnel           │  pktkit wg::Handler between
-          │ (engine, FdTun)         │  the TUN fd and a UDP socket
-          └────────────┬────────────┘
+          │ kynvpn-tunnel           │  Session: keeps a tunnel up.
+          │ (session, engine)       │  Engine: pktkit wg::Handler between
+          └────────────┬────────────┘  the TUN fd and a UDP socket
           ┌────────────▼────────────┐
-          │ kynvpn-core             │  keys, TunnelConfig,
-          │                         │  ConfigSource (backend later)
+          │ kynvpn-core             │  keys, TunnelConfig, the account API,
+          │                         │  the server list, settings, secrets
           └─────────────────────────┘
 ```
 
 - The tunnel never runs in the UI. On Android it lives in our `VpnService`,
   which outlives the activity and is what "always-on VPN" starts at boot. On
   iOS it lives in the Packet Tunnel extension, a separate process.
+- The service decides what to connect to by itself, from the settings and
+  secrets in the `Store`: it has to, when the system starts it with no UI.
+  The UI saves settings and asks the service to connect; it never hands it
+  a configuration.
+- One `Session` per service process keeps the tunnel up: it registers a
+  fresh key with a server for each connection, moves to another server when
+  one doesn't answer, follows network changes, and waits while there is no
+  network. Only what the user has to fix stops it (signed out, the OS
+  refusing the interface).
+- While it reconnects, the old tunnel interface stays in place, so traffic
+  waits rather than leaving outside the VPN.
 - Stipple stays a generic UI framework. The VPN platform code (the
   `VpnService` subclass, the `NEPacketTunnelProvider`) belongs to this
-  repository; we only ask Stipple for the generic hooks to host it.
+  repository; Stipple packages it and hosts it.
 - pktkit's `wg::Handler` is used directly, not `wg::Server`/`Adapter`: we own
   the socket (to protect it, and to swap it on network change) and the timer
-  loop (for battery).
+  loop (it sleeps until the handler's next deadline, so an idle tunnel
+  doesn't wake the phone).
+
+### The backend
+
+The same as the desktop client's (`tests/live-api/check.py` there):
+
+- `POST https://ws.atonline.com/_rest/Network/VPN:apiV2?resource=/token`
+  with a user name and password gives a token; `/account` describes the
+  account; `/expire_token` signs the token out.
+- `https://ip.kynvpn.com/vpninfo/servers/v6` is the server list, signed
+  with Ed25519; the app verifies it before use, and again when it reads its
+  cached copy.
+- `https://<server>:<port>/addKey?pubkey=…&pt=<token>`, on the VPN server
+  itself (reached at its listed address, its certificate checked against
+  its listed name), registers a WireGuard public key and answers with the
+  tunnel's address, the server's key and the DNS server.
+
+The private key is made on the device for each connection and never leaves
+it. The account token and an imported configuration are kept in the
+platform's secure store (Android Keystore, iOS Keychain), not in files.
+
+### IPv6
+
+The servers carry IPv4 only. IPv6 is still routed into the tunnel so it
+doesn't leave beside it: Android does this itself (an address family the
+VPN has no address in is made unreachable), and elsewhere the engine answers
+IPv6 packets with ICMPv6 "no route", so apps fall back to IPv4 at once
+instead of waiting for a timeout.
 
 ## Milestones
 
@@ -55,21 +94,24 @@ handshake test, Stipple app with a preview controller. Builds for
 - [ ] A Linux test harness: the engine on a real TUN (pktkit `tuntap`) against
       a real WireGuard server, in CI under a network namespace.
 
-### M2: Android
-Blocked on stipple#67 (packaging our Java class) and stipple#68 (JNI and
-the consent intent's result).
-- [ ] `KynVpnService extends VpnService`: native methods into the `.so`;
-      `Builder` from `TunnelConfig` (addresses, routes, DNS, MTU),
-      `establish()`, `protect()` the UDP socket, start the engine.
-- [ ] Consent: `VpnService.prepare()` and its result.
-- [ ] Foreground service notification (type `systemExempted`) with
-      "Disconnect"; `onRevoke` (another VPN took over).
-- [ ] Network changes in the service (`ConnectivityManager` default network
-      callback) → `Tunnel::rebind`.
-- [ ] Always-on VPN and lockdown ("Block connections without VPN"): the
-      service starts with no activity, from `SERVICE_INTERFACE`.
-- [ ] `AndroidVpnControl` in `app/src/vpn.rs`; status from the service.
-- [ ] Later: Quick Settings tile (`TileService`, also via stipple#67).
+### M2: Android (done, tested on an API 35 emulator)
+- [x] `KynVpnService extends VpnService`: native methods into the `.so`;
+      `Builder` from the session's interface (addresses, routes, DNS, MTU),
+      `establish()`, `protect()` the UDP socket.
+- [x] Consent: `VpnService.prepare()` and its result.
+- [x] Foreground service notification (type `systemExempted`) with
+      "Disconnect"; the notification permission on Android 13; `onRevoke`.
+- [x] Network changes in the service (a `NetworkCallback` on the networks
+      that aren't VPNs) → a new socket and a handshake.
+- [x] Always-on VPN: the service starts with no activity, from
+      `SERVICE_INTERFACE`, at boot. Lockdown ("Block connections without
+      VPN") is the system's; the settings screen links to it.
+- [x] Per-app split tunnelling (`addDisallowedApplication`).
+- [ ] Quick Settings tile (`TileService`).
+- [ ] A physical device; Android 7 to 11 (before Android 12 Stipple learns
+      the `JavaVM` only from its own entry points, so `nativeInit` enters
+      through one; a `platform::android::set_java_vm` upstream would be
+      cleaner).
 
 ### M3: iOS
 Blocked on stipple#69 (building the `.appex`, app groups).
@@ -87,35 +129,32 @@ Blocked on stipple#69 (building the `.appex`, app groups).
 - [ ] Testing on physical devices (Network Extensions don't run in the
       simulator).
 
-### M4: Account and servers (backend is still being designed)
-- [ ] A `ConfigSource` over the kynvpn API, on `klbfw`: sign-in, server
-      list, key registration (our public key in, assigned address and peer
-      out).
-- [ ] Browser sign-in, coming back through a deep link (stipple#72).
-- [ ] Keys and tokens in the Keychain/Keystore (stipple#70); generate the
-      WireGuard key on the device, never send the private key.
-- [ ] Location picker with latency, favourites.
+### M4: Account and servers (done)
+- [x] The account API, the signed server list and key registration
+      (`kynvpn-core::api`), checked against production by the live tests.
+- [x] Sign-in with a user name and password; the token in the secure store.
+- [x] Location picker with latency and favourites; "Automatic" takes the
+      fastest.
+- [ ] Browser sign-in (deep link back), if the account system grows one.
 
 ### M5: Product
-- [ ] Settings: kill switch (links to Android's lockdown setting; iOS
-      `includeAllNetworks`), custom DNS, per-app split tunnelling on
-      Android (`addDisallowedApplication`), LAN access.
-- [ ] Offline state in the UI (stipple#71).
-- [ ] Import a `wg-quick` file (document picker) for testing and advanced users.
-- [ ] Brand assets, localization (the desktop client's languages).
-- [ ] Store packaging with `cargo-stipple`, CI for both platforms, signing.
+- [x] Settings: custom DNS, LAN access, split tunnelling on Android, the
+      kill switch (Android's lockdown setting).
+- [x] Offline state in the UI.
+- [x] Import a `wg-quick` file (document picker, or pasted).
+- [x] Localization: English, French, Japanese.
+- [ ] Brand assets (the icon is a placeholder), the desktop client's other
+      languages.
+- [ ] Store listings, signing keys, CI for both platforms.
 
-## Upstream tickets
+## Upstream
 
-| Ticket | What | Blocks |
-|---|---|---|
-| [stipple#73](https://github.com/KarpelesLab/stipple/issues/73) | Tracking issue for the items below | |
-| [stipple#67](https://github.com/KarpelesLab/stipple/issues/67) | Android: app-supplied Java classes and manifest components | M2 |
-| [stipple#68](https://github.com/KarpelesLab/stipple/issues/68) | Android: JNI access, start an intent for a result | M2 |
-| [stipple#69](https://github.com/KarpelesLab/stipple/issues/69) | iOS app extensions, app groups | M3 |
-| [stipple#70](https://github.com/KarpelesLab/stipple/issues/70) | Secure storage (Keychain, Keystore) | M3, M4 |
-| [stipple#71](https://github.com/KarpelesLab/stipple/issues/71) | Network connectivity status and events | M5 |
-| [stipple#72](https://github.com/KarpelesLab/stipple/issues/72) | Incoming URLs / deep links | M4 |
-| [pktkit-rs#12](https://github.com/KarpelesLab/pktkit-rs/issues/12) | `Handler::next_timer_deadline` | M1 (battery) |
-| [pktkit-rs#13](https://github.com/KarpelesLab/pktkit-rs/issues/13) | Per-peer counters, wall-clock last handshake | M1 |
-| [pktkit-rs#14](https://github.com/KarpelesLab/pktkit-rs/issues/14) | TUN from an existing fd; android/ios CI | not blocking (we have `FdTun`) |
+All the Stipple and pktkit tickets filed while scaffolding are closed and
+released (Stipple 0.0.10, pktkit 0.1.14). Found since, in Stipple 0.0.10:
+
+- `permission::request(Permission::Notifications)` never asks on Android
+  13 and later: notifications report as disabled until they are allowed,
+  which it takes for a refusal. The app asks through the activity itself
+  (`KynVpnService.askNotifications`).
+- A process started for a service has no `JavaVM` in Stipple before
+  Android 12 (see M2).

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Merged by cargo-stipple into the manifest it writes
+     (android.manifest-fragment in app/Cargo.toml). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Listing the apps that can be kept out of the tunnel (Android 11's
+       package visibility): those with a launcher icon. -->
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.MAIN"/>
+      <category android:name="android.intent.category.LAUNCHER"/>
+    </intent>
+  </queries>
+  <application>
+    <!-- Only the system may bind it. systemExempted is the foreground
+         service type Android 14 has for VPN apps. -->
+    <service android:name=".KynVpnService"
+        android:exported="false"
+        android:permission="android.permission.BIND_VPN_SERVICE"
+        android:foregroundServiceType="systemExempted">
+      <intent-filter>
+        <action android:name="android.net.VpnService"/>
+      </intent-filter>
+      <meta-data android:name="android.net.VpnService.SUPPORTS_ALWAYS_ON"
+          android:value="true"/>
+    </service>
+  </application>
+</manifest>

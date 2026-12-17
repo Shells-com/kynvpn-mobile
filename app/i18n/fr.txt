@@ -1,0 +1,129 @@
+# Kyn VPN, en français.
+app.name = Kyn VPN
+
+signin.title = Connexion
+signin.intro = Connectez-vous avec votre compte Kyn VPN.
+signin.username = E-mail ou nom d'utilisateur
+signin.password = Mot de passe
+signin.submit = Se connecter
+signin.working = Connexion…
+signin.forgot = Mot de passe oublié ?
+signin.create = Créer un compte
+signin.import = Utiliser un fichier WireGuard
+signin.error.empty = Saisissez votre e-mail et votre mot de passe.
+signin.error.credentials = L'e-mail ou le mot de passe est incorrect.
+signin.error.network = Kyn VPN est injoignable. Vérifiez votre connexion et réessayez.
+signin.error.other = La connexion a échoué ({detail}).
+signin.expired = Vous avez été déconnecté. Reconnectez-vous pour utiliser le VPN.
+
+home.connect = Activer
+home.disconnect = Désactiver
+home.cancel = Annuler
+home.location = Emplacement
+home.automatic = Automatique
+home.settings = Réglages
+home.offline = Pas de connexion Internet
+home.duration = Connecté depuis {time}
+home.traffic = {down} reçus · {up} envoyés
+home.inactive = Votre abonnement n'est pas actif.
+home.renew = Renouveler
+
+status.disconnected = Non connecté
+status.connecting = Connexion…
+status.connecting.to = Connexion à {location}…
+status.connected = Connecté
+status.connected.to = Connecté à {location}
+status.reconnecting = Reconnexion…
+status.failed = Connexion impossible
+
+error.signed_out = Vous devez vous reconnecter à votre compte.
+error.no_config = Il n'y a encore rien avec quoi se connecter.
+error.bad_config = Le fichier WireGuard est inutilisable : {detail}
+error.no_servers = Aucun serveur n'est disponible à cet emplacement pour le moment.
+error.permission = Kyn VPN a besoin de votre autorisation pour configurer le VPN.
+error.network = Le serveur est injoignable. Kyn VPN continue d'essayer.
+error.network.final = Le serveur est injoignable.
+error.interface = Le système n'a pas laissé le VPN démarrer : {detail}
+
+locations.title = Emplacements
+locations.automatic = Automatique
+locations.automatic.hint = L'emplacement le plus rapide pour vous
+locations.favourites = Favoris
+locations.all = Tous les emplacements
+locations.ms = {ms} ms
+locations.offline = Indisponible
+locations.empty = La liste des emplacements n'a pas pu être chargée.
+locations.retry = Réessayer
+locations.favourite.add = Ajouter {name} aux favoris
+locations.favourite.remove = Retirer {name} des favoris
+locations.refresh = Actualiser
+
+settings.title = Réglages
+settings.account = Compte
+settings.account.signin = Se connecter à Kyn VPN
+settings.connection = Connexion
+settings.lan = Autoriser l'accès aux appareils du réseau local
+settings.lan.hint = Imprimantes, diffusion et autres appareils de votre Wi-Fi restent accessibles quand le VPN est actif.
+settings.dns = Serveurs DNS personnalisés
+settings.dns.placeholder = Par exemple 9.9.9.9, 1.1.1.1
+settings.dns.hint = Laissez vide pour utiliser les DNS de Kyn VPN.
+settings.dns.apply = Appliquer
+settings.dns.error = Saisissez des adresses IP séparées par des virgules.
+settings.dns.saved = Serveurs DNS enregistrés
+settings.killswitch = Coupe-circuit
+settings.killswitch.ios = Bloquer tout le trafic quand le VPN n'est pas connecté
+settings.killswitch.android = Android peut garder Kyn VPN toujours actif et bloquer les connexions sans lui. Ouvrez les réglages VPN du système, touchez l'engrenage à côté de Kyn VPN, puis activez « VPN permanent » et « Bloquer les connexions sans VPN ».
+settings.killswitch.open = Ouvrir les réglages VPN
+settings.ondemand = Connexion automatique
+settings.ondemand.hint = Se reconnecter dès que l'appareil a du réseau.
+settings.split = Apps qui contournent le VPN
+settings.split.none = Aucune
+settings.split.count.one = {count} app
+settings.split.count.other = {count} apps
+settings.wireguard = Fichier WireGuard
+settings.wireguard.hint = Connectez-vous à votre propre serveur avec un fichier de configuration WireGuard.
+settings.wireguard.import = Importer un fichier…
+settings.wireguard.paste = Coller une configuration
+settings.wireguard.current = Importé : {name}
+settings.wireguard.remove = Supprimer
+settings.mode = Se connecter avec
+settings.mode.account = Kyn VPN
+settings.mode.imported = Fichier WireGuard
+settings.about = À propos
+settings.version = Version {version}
+settings.reconnect = Reconnexion avec les nouveaux réglages
+
+account.title = Compte
+account.plan = Formule
+account.expires = Renouvellement ou expiration
+account.days.one = {count} jour restant
+account.days.other = {count} jours restants
+account.expired = Expiré
+account.manage = Gérer votre compte
+account.signout = Se déconnecter
+account.unknown = —
+
+split.title = Apps qui contournent le VPN
+split.hint = Le trafic des apps cochées passe en dehors du VPN.
+split.loading = Chargement des apps…
+split.empty = Aucune app trouvée.
+
+import.title = Fichier WireGuard
+import.hint = Collez le contenu d'un fichier de configuration WireGuard (avec une section [Interface] et une section [Peer]).
+import.placeholder = [Interface]…
+import.submit = Importer
+import.file = Choisir un fichier…
+import.done = Configuration WireGuard importée
+import.removed = Configuration WireGuard supprimée
+import.error = Kyn VPN ne peut pas utiliser cette configuration : {detail}
+import.error.read = Le fichier n'a pas pu être lu.
+import.name = WireGuard
+
+notification.channel = État du VPN
+notification.disconnect = Déconnecter
+notification.connecting = Connexion…
+notification.connected = Connecté à {location}
+notification.reconnecting = Reconnexion…
+notification.failed = Non connecté
+
+back = Retour

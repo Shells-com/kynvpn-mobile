@@ -1,0 +1,127 @@
+# Kyn VPN、日本語。
+app.name = Kyn VPN
+
+signin.title = サインイン
+signin.intro = Kyn VPN アカウントでサインインしてください。
+signin.username = メールアドレスまたはユーザー名
+signin.password = パスワード
+signin.submit = サインイン
+signin.working = サインイン中…
+signin.forgot = パスワードをお忘れですか？
+signin.create = アカウントを作成
+signin.import = WireGuard ファイルを使う
+signin.error.empty = メールアドレスとパスワードを入力してください。
+signin.error.credentials = メールアドレスまたはパスワードが正しくありません。
+signin.error.network = Kyn VPN に接続できません。通信環境を確認して、もう一度お試しください。
+signin.error.other = サインインできませんでした（{detail}）。
+signin.expired = サインアウトされました。接続するにはもう一度サインインしてください。
+
+home.connect = 接続
+home.disconnect = 切断
+home.cancel = キャンセル
+home.location = ロケーション
+home.automatic = 自動
+home.settings = 設定
+home.offline = インターネットに接続されていません
+home.duration = 接続時間 {time}
+home.traffic = 受信 {down} · 送信 {up}
+home.inactive = サブスクリプションが有効ではありません。
+home.renew = 更新する
+
+status.disconnected = 未接続
+status.connecting = 接続中…
+status.connecting.to = {location} に接続中…
+status.connected = 接続済み
+status.connected.to = {location} に接続済み
+status.reconnecting = 再接続中…
+status.failed = 接続できませんでした
+
+error.signed_out = もう一度サインインしてください。
+error.no_config = 接続に使う設定がまだありません。
+error.bad_config = WireGuard ファイルを使用できません：{detail}
+error.no_servers = このロケーションには現在利用できるサーバーがありません。
+error.permission = VPN を設定するには許可が必要です。
+error.network = サーバーに接続できません。再試行を続けています。
+error.network.final = サーバーに接続できません。
+error.interface = システムが VPN の開始を許可しませんでした：{detail}
+
+locations.title = ロケーション
+locations.automatic = 自動
+locations.automatic.hint = 最も速いロケーションを選びます
+locations.favourites = お気に入り
+locations.all = すべてのロケーション
+locations.ms = {ms} ms
+locations.offline = 利用不可
+locations.empty = ロケーションの一覧を読み込めませんでした。
+locations.retry = 再試行
+locations.favourite.add = {name} をお気に入りに追加
+locations.favourite.remove = {name} をお気に入りから削除
+locations.refresh = 更新
+
+settings.title = 設定
+settings.account = アカウント
+settings.account.signin = Kyn VPN にサインイン
+settings.connection = 接続
+settings.lan = ローカルネットワーク上の機器へのアクセスを許可
+settings.lan.hint = VPN の使用中も、同じ Wi-Fi 上のプリンターやキャストなどの機器を利用できます。
+settings.dns = カスタム DNS サーバー
+settings.dns.placeholder = 例：9.9.9.9, 1.1.1.1
+settings.dns.hint = 空欄にすると Kyn VPN の DNS を使います。
+settings.dns.apply = 適用
+settings.dns.error = IP アドレスをカンマで区切って入力してください。
+settings.dns.saved = DNS サーバーを保存しました
+settings.killswitch = キルスイッチ
+settings.killswitch.ios = VPN に接続していない間はすべての通信を遮断
+settings.killswitch.android = Android は Kyn VPN を常時オンにして、VPN を通らない接続をブロックできます。システムの VPN 設定を開き、Kyn VPN の横の歯車をタップして、「常時接続 VPN」と「VPN 以外の接続のブロック」をオンにしてください。
+settings.killswitch.open = VPN 設定を開く
+settings.ondemand = 自動接続
+settings.ondemand.hint = ネットワークが使えるようになると自動的に再接続します。
+settings.split = VPN を経由しないアプリ
+settings.split.none = なし
+settings.split.count.other = {count} 個のアプリ
+settings.wireguard = WireGuard ファイル
+settings.wireguard.hint = WireGuard の設定ファイルを使って、ご自身のサーバーに接続できます。
+settings.wireguard.import = ファイルを読み込む…
+settings.wireguard.paste = 設定を貼り付ける
+settings.wireguard.current = 読み込み済み：{name}
+settings.wireguard.remove = 削除
+settings.mode = 接続方法
+settings.mode.account = Kyn VPN
+settings.mode.imported = WireGuard ファイル
+settings.about = このアプリについて
+settings.version = バージョン {version}
+settings.reconnect = 新しい設定で再接続しています
+
+account.title = アカウント
+account.plan = プラン
+account.expires = 更新日または有効期限
+account.days.other = 残り {count} 日
+account.expired = 期限切れ
+account.manage = アカウントを管理
+account.signout = サインアウト
+account.unknown = —
+
+split.title = VPN を経由しないアプリ
+split.hint = チェックを入れたアプリの通信は VPN の外を通ります。
+split.loading = アプリを読み込み中…
+split.empty = アプリが見つかりません。
+
+import.title = WireGuard ファイル
+import.hint = WireGuard の設定ファイルの内容を貼り付けてください（[Interface] と [Peer] のセクションがあるものです）。
+import.placeholder = [Interface]…
+import.submit = 読み込む
+import.file = ファイルを選択…
+import.done = WireGuard の設定を読み込みました
+import.removed = WireGuard の設定を削除しました
+import.error = この設定は Kyn VPN では使用できません：{detail}
+import.error.read = ファイルを読み込めませんでした。
+import.name = WireGuard
+
+notification.channel = VPN の状態
+notification.disconnect = 切断
+notification.connecting = 接続中…
+notification.connected = {location} に接続済み
+notification.reconnecting = 再接続中…
+notification.failed = 未接続
+
+back = 戻る
