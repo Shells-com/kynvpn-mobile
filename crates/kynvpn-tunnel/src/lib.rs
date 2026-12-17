@@ -22,10 +22,12 @@
 #![cfg(unix)]
 
 mod engine;
+pub mod session;
 mod tun;
 mod wake;
 
 pub use engine::{Stats, Tunnel, TunnelError, TunnelEvent, bind_socket_for, resolve_endpoint};
+pub use session::{Interface, Platform, Session, Timing};
 pub use tun::FdTun;
 pub use wake::{Ready, Waker};
 

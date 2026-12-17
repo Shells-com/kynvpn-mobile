@@ -134,6 +134,7 @@ dependencies = [
  "kynvpn-core",
  "libc",
  "pktkit",
+ "serde_json",
  "thiserror",
 ]
 

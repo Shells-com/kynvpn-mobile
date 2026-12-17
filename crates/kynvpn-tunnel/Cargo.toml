@@ -13,3 +13,4 @@ kynvpn-core = { path = "../kynvpn-core" }
 pktkit.workspace = true
 thiserror.workspace = true
 libc.workspace = true
+serde_json.workspace = true
