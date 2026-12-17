@@ -14,3 +14,7 @@ pktkit.workspace = true
 thiserror.workspace = true
 libc.workspace = true
 serde_json.workspace = true
+
+[dev-dependencies]
+# examples/testserver.rs: a server with userspace NAT behind it.
+pktkit = { workspace = true, features = ["slirp"] }

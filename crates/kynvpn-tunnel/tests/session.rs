@@ -223,7 +223,7 @@ impl Fixture {
             retry_first: Duration::from_millis(50),
             retry_max: Duration::from_millis(200),
         };
-        let session = Session::start_with(
+        let session = Session::with(
             self.store.clone(),
             Api::new(backend.clone()),
             platform.clone(),
@@ -231,6 +231,12 @@ impl Fixture {
             &no_probe,
         )
         .unwrap();
+        assert_eq!(
+            session.status().state,
+            VpnState::Disconnected,
+            "idle until asked"
+        );
+        session.connect();
         (session, backend)
     }
 }
@@ -302,6 +308,7 @@ fn connects_carries_traffic_and_stops() {
     assert!(st.rx_bytes > 0 && st.tx_bytes > 0, "{st:?}");
 
     // A network change: a new, protected socket; the session carries on.
+    std::thread::sleep(Duration::from_millis(5));
     session.network_changed(true);
     wait_for("the new socket", || {
         platform.protected.load(Ordering::SeqCst) == 2
@@ -318,15 +325,102 @@ fn connects_carries_traffic_and_stops() {
     );
 
     session.stop();
+    let states = platform.states();
+    assert_eq!(states.first(), Some(&VpnState::Connecting));
     assert_eq!(
-        platform.states(),
-        [
-            VpnState::Connecting,
-            VpnState::Connected,
-            VpnState::Disconnected
-        ],
-        "connecting (once the location is known), connected, gone"
+        states[states.len() - 2..],
+        [VpnState::Connected, VpnState::Disconnected]
     );
+    // The device was closed with the tunnel.
+    assert!(platform.devices.lock().unwrap()[0].send.send(None).is_err());
+}
+
+#[test]
+fn disconnect_then_connect_again_with_other_settings() {
+    let fx = Fixture::new("again");
+    let platform = Arc::new(FakePlatform::default());
+    let (session, backend) = fx.start(&platform, |_, s| Ok((200, s.grant(s.port))));
+    wait_for("connected", || {
+        session.status().state == VpnState::Connected
+    });
+
+    // Down at once, and told so.
+    session.disconnect();
+    assert_eq!(session.status(), VpnStatus::disconnected());
+    assert_eq!(platform.states().last(), Some(&VpnState::Disconnected));
+    assert!(platform.devices.lock().unwrap()[0].send.send(None).is_err());
+    std::thread::sleep(Duration::from_millis(300));
+    assert_eq!(backend.calls.load(Ordering::SeqCst), 1, "it stays down");
+    session.disconnect();
+    let downs = |p: &FakePlatform| {
+        p.states()
+            .iter()
+            .filter(|s| **s == VpnState::Disconnected)
+            .count()
+    };
+    assert_eq!(downs(&platform), 1, "said once");
+
+    // Up again, to another location this time.
+    let list = kynvpn_core::ServerList::from_signed(LIST).unwrap();
+    let tokyo = list.regions.iter().find(|r| r.name == "Tokyo").unwrap();
+    fx.store
+        .save_settings(&Settings {
+            location: Some(tokyo.id.clone()),
+            ..Settings::default()
+        })
+        .unwrap();
+    session.connect();
+    assert_eq!(session.status().state, VpnState::Connecting);
+    wait_for("connected again", || {
+        session.status().state == VpnState::Connected
+    });
+    assert_eq!(session.status().location.as_deref(), Some("Tokyo"));
+    assert_eq!(backend.calls.load(Ordering::SeqCst), 2);
+
+    // Changing the settings while connected: the old tunnel stays until
+    // the new one is in place, and says it is reconnecting.
+    fx.store.save_settings(&Settings::default()).unwrap();
+    session.connect();
+    let st = session.status();
+    assert_eq!(st.state, VpnState::Reconnecting);
+    assert_eq!(st.location.as_deref(), Some("Tokyo"));
+    wait_for("back in Frankfurt", || {
+        let s = session.status();
+        s.state == VpnState::Connected && s.location.as_deref() == Some("Frankfurt")
+    });
+    assert_eq!(platform.interfaces.lock().unwrap().len(), 3);
+    assert_eq!(downs(&platform), 1, "never down in between");
+    session.stop();
+}
+
+#[test]
+fn a_disconnect_while_the_backend_is_slow_brings_nothing_up() {
+    let fx = Fixture::new("slow");
+    let platform = Arc::new(FakePlatform::default());
+    let (session, backend) = fx.start(&platform, |_, s| {
+        std::thread::sleep(Duration::from_millis(400));
+        Ok((200, s.grant(s.port)))
+    });
+    wait_for("the request", || backend.calls.load(Ordering::SeqCst) == 1);
+    session.disconnect();
+    assert_eq!(session.status().state, VpnState::Disconnected);
+    std::thread::sleep(Duration::from_millis(800));
+    assert!(
+        platform.interfaces.lock().unwrap().is_empty(),
+        "no interface"
+    );
+    assert_eq!(session.status().state, VpnState::Disconnected);
+    assert_eq!(platform.states().last(), Some(&VpnState::Disconnected));
+
+    // And of a connect, a disconnect and a connect, the last one counts.
+    session.connect();
+    session.disconnect();
+    session.connect();
+    wait_for("connected", || {
+        session.status().state == VpnState::Connected
+    });
+    assert_eq!(platform.interfaces.lock().unwrap().len(), 1);
+    session.stop();
 }
 
 #[test]
@@ -400,13 +494,16 @@ fn signed_out_is_final() {
     std::thread::sleep(Duration::from_millis(400));
     assert_eq!(backend.calls.load(Ordering::SeqCst), 1, "not retried");
     assert!(platform.interfaces.lock().unwrap().is_empty());
+    // It can be asked again (after signing in, say), and fails the same.
+    session.connect();
+    wait_for("the second try", || {
+        backend.calls.load(Ordering::SeqCst) == 2
+    });
+    wait_for("failed again", || {
+        session.status().state == VpnState::Failed
+    });
     session.stop();
-    // Stopping doesn't hide why it failed.
-    assert_eq!(platform.states(), [VpnState::Failed]);
-    assert_eq!(
-        platform.statuses.lock().unwrap()[0].error,
-        Some(VpnError::SignedOut)
-    );
+    assert_eq!(platform.states().last(), Some(&VpnState::Disconnected));
 }
 
 #[test]

@@ -144,6 +144,25 @@ fn handshake_traffic_and_rebind() {
     c.to_engine.send(Some(packet(2))).unwrap();
     assert_eq!(c.from_engine.recv_timeout(WAIT).unwrap(), packet(2));
 
+    // The tunnel has no IPv6 address: an IPv6 packet is answered at once
+    // with "no route", and never reaches the server.
+    let before = c.tunnel.stats().tx_bytes;
+    let mut v6 = vec![0x60, 0, 0, 0, 0, 8, 17, 64];
+    v6.extend([0x20, 0x01, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2]);
+    v6.extend([
+        0x26, 0x06, 0x47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x11, 0x11,
+    ]);
+    v6.extend([0; 8]);
+    c.to_engine.send(Some(v6.clone())).unwrap();
+    let reply = c.from_engine.recv_timeout(WAIT).unwrap();
+    assert_eq!(
+        (reply[0] >> 4, reply[6], reply[40], reply[41]),
+        (6, 58, 1, 0)
+    );
+    assert_eq!(&reply[24..40], &v6[8..24], "back to the sender");
+    assert_eq!(&reply[48..], &v6[..]);
+    assert_eq!(c.tunnel.stats().tx_bytes, before);
+
     // Counters are WireGuard messages, handshake included, as `wg show` has
     // them: more than the two 28-byte packets each way.
     let s = c.tunnel.stats();
@@ -185,6 +204,56 @@ fn handshake_is_retried_until_the_server_answers() {
     );
     assert_eq!(c.from_engine.recv_timeout(WAIT).unwrap(), packet(7));
     drop(c.tunnel);
+}
+
+/// The network changes while the first handshake is on its way, and its
+/// answer is lost with the old network. A new handshake leaves from the new
+/// socket at once, rather than five seconds later when the timers would
+/// retry.
+#[test]
+fn a_new_socket_during_the_handshake_handshakes_again_at_once() {
+    let server_key = Key::generate_private().unwrap();
+    let client_key = Key::generate_private().unwrap();
+    let server_sock = UdpSocket::bind("127.0.0.1:0").unwrap();
+    let endpoint = server_sock.local_addr().unwrap();
+
+    // A server whose first answer never arrives.
+    let server = Handler::new(wg::Config::default().private_key(server_key.to_private())).unwrap();
+    let client_pub = client_key.public_key().unwrap().to_public();
+    server.add_peer(client_pub);
+    std::thread::spawn(move || {
+        let mut buf = vec![0u8; 65535];
+        let mut lost = false;
+        while let Ok((n, from)) = server_sock.recv_from(&mut buf) {
+            let Ok(r) = server.process_packet(&buf[..n], &from) else {
+                continue;
+            };
+            if !lost {
+                lost = true;
+                continue;
+            }
+            if !r.response.is_empty() {
+                server_sock.send_to(&r.response, from).unwrap();
+            }
+            if r.ty == PacketType::TransportData {
+                let ct = server.encrypt(&r.data, &client_pub).unwrap();
+                server_sock.send_to(&ct, from).unwrap();
+            }
+        }
+    });
+
+    let c = client(client_key, &server_key, endpoint);
+    std::thread::sleep(Duration::from_millis(200));
+    assert!(!c.tunnel.is_connected());
+    c.tunnel
+        .rebind(UdpSocket::bind("127.0.0.1:0").unwrap())
+        .unwrap();
+    assert_eq!(
+        c.events.recv_timeout(Duration::from_secs(2)).unwrap(),
+        TunnelEvent::HandshakeComplete
+    );
+    c.to_engine.send(Some(packet(9))).unwrap();
+    assert_eq!(c.from_engine.recv_timeout(WAIT).unwrap(), packet(9));
 }
 
 #[test]

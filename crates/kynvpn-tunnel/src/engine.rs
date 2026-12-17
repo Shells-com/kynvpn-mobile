@@ -15,6 +15,7 @@
 //! phone changes networks.
 
 use crate::TunDevice;
+use crate::log::log;
 use crate::wake::{Ready, Waker};
 use kynvpn_core::TunnelConfig;
 use pktkit::wg::{self, Handler, NoisePublicKey, PacketType, TimerAction};
@@ -22,7 +23,7 @@ use std::collections::VecDeque;
 use std::io;
 use std::net::{SocketAddr, ToSocketAddrs, UdpSocket};
 use std::os::fd::AsRawFd;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, RwLock};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant, SystemTime};
@@ -35,6 +36,10 @@ const BUF: usize = 65535;
 /// later than the timer it stands for" and may be earlier, so a deadline
 /// that a poll doesn't clear must not become a busy loop.
 const MIN_SLEEP: Duration = Duration::from_millis(10);
+
+/// The least time between two handshakes started by [`Tunnel::rebind`] and
+/// its like, outside the timers' own pace.
+const NUDGE_APART: Duration = Duration::from_millis(250);
 
 /// Something the UI should hear about.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -114,6 +119,13 @@ struct Inner {
     tun: Arc<dyn TunDevice>,
     stop: AtomicBool,
     failed: AtomicBool,
+    /// The tunnel has no IPv6 address: IPv6 packets routed into it are
+    /// answered "no route" rather than sent to a server that drops them.
+    reject_v6: bool,
+    /// Datagrams the handler refused, for the log.
+    rejected: AtomicU64,
+    /// When a handshake was last started outside the timers.
+    nudged: Mutex<Option<Instant>>,
     pending: Mutex<VecDeque<Vec<u8>>>,
     timer: Mutex<TimerSleep>,
     timer_cv: Condvar,
@@ -159,6 +171,9 @@ impl Tunnel {
             tun,
             stop: AtomicBool::new(false),
             failed: AtomicBool::new(false),
+            reject_v6: !cfg.addresses.iter().any(|a| a.is_v6()),
+            rejected: AtomicU64::new(0),
+            nudged: Mutex::new(None),
             pending: Mutex::new(VecDeque::new()),
             timer: Mutex::new(TimerSleep {
                 state: TimerState::Working,
@@ -168,6 +183,7 @@ impl Tunnel {
             on_event: Box::new(on_event),
         });
 
+        log!("tunnel: starting, server {endpoint}");
         let init = inner.handler.initiate_handshake(&peer)?;
         inner.send(&init);
 
@@ -196,6 +212,7 @@ impl Tunnel {
     /// handshake is started).
     pub fn rebind(&self, socket: UdpSocket) -> io::Result<()> {
         socket.set_nonblocking(true)?;
+        log!("tunnel: new socket {:?}", socket.local_addr().ok());
         *self.inner.socket.write().expect("socket lock") = Arc::new(socket);
         self.inner.socket_waker.wake();
         self.nudge();
@@ -206,8 +223,16 @@ impl Tunnel {
     /// The socket must be of the same family; use [`rebind`](Self::rebind)
     /// first when it isn't.
     pub fn set_endpoint(&self, endpoint: SocketAddr) {
-        *self.inner.endpoint.write().expect("endpoint lock") = endpoint;
-        self.nudge();
+        let changed = {
+            let mut current = self.inner.endpoint.write().expect("endpoint lock");
+            let changed = *current != endpoint;
+            *current = endpoint;
+            changed
+        };
+        if changed {
+            log!("tunnel: server is now {endpoint}");
+            self.nudge();
+        }
     }
 
     pub fn endpoint(&self) -> SocketAddr {
@@ -222,14 +247,25 @@ impl Tunnel {
         }
     }
 
-    /// Tell the server where we are: a keepalive on a live session, else a
-    /// handshake (through the timers, which pace them).
+    /// Tell the server where we are, now: a keepalive on a live session,
+    /// else a new handshake. Not left to the timers, which would wait out
+    /// the five seconds since the last attempt, whose answer went to the
+    /// address or the socket we no longer have.
     fn nudge(&self) {
         let i = &self.inner;
-        // With no session this fails, having asked the timers for a
-        // handshake.
-        if let Ok(ka) = i.handler.generate_keepalive(&i.peer) {
-            i.send(&ka);
+        let packet = i.handler.generate_keepalive(&i.peer).or_else(|e| {
+            // A new initiation makes the one before it worthless, and a
+            // server refuses two within a few milliseconds: two nudges in a
+            // row (a new address, then a new socket) must send only one.
+            let mut last = i.nudged.lock().expect("nudge lock");
+            if last.is_some_and(|t| t.elapsed() < NUDGE_APART) {
+                return Err(e);
+            }
+            *last = Some(Instant::now());
+            i.handler.initiate_handshake(&i.peer)
+        });
+        if let Ok(packet) = packet {
+            i.send(&packet);
         }
         i.timer_armed();
     }
@@ -298,6 +334,7 @@ impl Inner {
     /// Report an error the tunnel can't get past, once.
     fn fail(&self, what: &str, e: io::Error) {
         if !self.stopped() && !self.failed.swap(true, Ordering::SeqCst) {
+            log!("tunnel: {what}: {e}");
             (self.on_event)(TunnelEvent::Error(format!("{what}: {e}")));
         }
     }
@@ -329,6 +366,14 @@ impl Inner {
                 Err(e) => return self.fail("tun read", e),
             };
             let packet = &buf[..n];
+            if self.reject_v6 && packet[0] >> 4 == 6 {
+                if let Some(reply) = crate::reject::icmpv6_no_route(packet)
+                    && let Err(e) = self.tun.write(&reply)
+                {
+                    return self.fail("tun write", e);
+                }
+                continue;
+            }
             match self.handler.encrypt(packet, &self.peer) {
                 Ok(ct) => self.send(&ct),
                 Err(_) => {
@@ -377,8 +422,20 @@ impl Inner {
     }
 
     fn received(&self, datagram: &[u8], from: &SocketAddr) {
-        let Ok(r) = self.handler.process_packet(datagram, from) else {
-            return;
+        let r = match self.handler.process_packet(datagram, from) {
+            Ok(r) => r,
+            Err(e) => {
+                // Stray or replayed datagrams are normal; a stream of them
+                // is not, and says what is wrong.
+                let n = self.rejected.fetch_add(1, Ordering::Relaxed) + 1;
+                if n <= 5 || n.is_multiple_of(500) {
+                    log!(
+                        "tunnel: datagram of {} bytes refused ({n}): {e}",
+                        datagram.len()
+                    );
+                }
+                return;
+            }
         };
         match r.ty {
             PacketType::TransportData => {
@@ -391,6 +448,7 @@ impl Inner {
                     self.send(&r.response);
                 }
                 self.flush_pending();
+                log!("tunnel: handshake complete");
                 (self.on_event)(TunnelEvent::HandshakeComplete);
             }
             PacketType::CookieReply => self.send(&r.response),
@@ -424,6 +482,7 @@ impl Inner {
                     TimerAction::SendHandshake { packet, .. }
                     | TimerAction::SendKeepalive { packet, .. } => self.send(&packet),
                     TimerAction::HandshakeFailed { .. } => {
+                        log!("tunnel: no answer to handshakes");
                         self.pending.lock().expect("pending lock").clear();
                         (self.on_event)(TunnelEvent::HandshakeFailed);
                     }
