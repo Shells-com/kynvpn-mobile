@@ -167,10 +167,13 @@ is found).
 - [x] The brand's icon, redrawn as vectors from the desktop client's
       (`app/icons`; one colour for Android's themed icons, the status bar
       and the tile).
-- [x] The desktop client's languages: 16 offered; Arabic and Thai are
-      translated and wait for fonts (stipple#110). `tests/languages.rs`
-      walks the app in each and checks that nothing runs off the screen
-      or over other text.
+- [x] The desktop client's languages: 17 offered, Arabic among them
+      (mirrored; the app gives Stipple the system's Arabic font).
+      `tests/languages.rs` walks the app in each and checks that nothing
+      runs off the screen or over other text.
+- [ ] Thai: translated, with its line breaking; not offered, as Stipple
+      puts the vowels and tone marks beside their letters with Android's
+      font (stipple#110).
 - [x] CI for both platforms (`.github/workflows/ci.yml`): tests, lints,
       the Linux TUN test, the Android bundle and APK (signed with the
       upload key when the repository has it as secrets), the iOS app, whose
@@ -201,5 +204,5 @@ possible:
 |---|---|---|
 | [stipple#108](https://github.com/KarpelesLab/stipple/issues/108) | Full-width punctuation in Japanese and Chinese has no width, and what follows is drawn over it | `ui/text.rs` gives each mark its square back in text it lays out; labels and placeholders avoid such marks mid-line |
 | [stipple#109](https://github.com/KarpelesLab/stipple/issues/109) | Text wraps at spaces only: not in Japanese, Chinese or Thai | `ui/text.rs` lays such text out as a wrapping row of the pieces a line may break between (Thai from a word list, `i18n/th.words`) |
-| [stipple#110](https://github.com/KarpelesLab/stipple/issues/110) | No font for Arabic or Thai on Android: empty boxes | The two languages are left out of the list (`i18n.rs`, `Cargo.toml`) |
+| [stipple#110](https://github.com/KarpelesLab/stipple/issues/110) | No font for Arabic or Thai on Android; with one, Thai's marks are misplaced | `platform::font()` adds the system's Arabic font; Thai is left out of the list (`i18n.rs`, `Cargo.toml`) |
 | [stipple#111](https://github.com/KarpelesLab/stipple/issues/111) | On Android 7 Stipple's run-time classes don't load: no activity results, so no VPN consent | `min-sdk = 26` |

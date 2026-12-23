@@ -9,8 +9,9 @@ use stipple::locale::{Catalog, negotiate};
 use stipple::platform;
 
 /// The catalogs: the desktop client's languages. The first is the fallback.
-const CATALOGS: [(&str, &str); 16] = [
+const CATALOGS: [(&str, &str); 17] = [
     ("en", include_str!("../i18n/en.txt")),
+    ("ar", include_str!("../i18n/ar.txt")),
     ("da", include_str!("../i18n/da.txt")),
     ("de", include_str!("../i18n/de.txt")),
     ("es", include_str!("../i18n/es.txt")),
@@ -28,14 +29,11 @@ const CATALOGS: [(&str, &str); 16] = [
     ("zh-Hant", include_str!("../i18n/zh-Hant.txt")),
 ];
 
-/// Translated, and waiting for Stipple to draw them: it has no font to
-/// fall back to for Arabic or Thai on a phone (stipple#110). Checked with
-/// the others by the tests, so they are ready when it does.
+/// Translated, and waiting for Stipple to draw it: with Android's Thai
+/// font the vowels and tone marks land beside their letters (stipple#110).
+/// Checked with the others by the tests, so it is ready when that is fixed.
 #[cfg(test)]
-const WAITING: [(&str, &str); 2] = [
-    ("ar", include_str!("../i18n/ar.txt")),
-    ("th", include_str!("../i18n/th.txt")),
-];
+const WAITING: [(&str, &str); 1] = [("th", include_str!("../i18n/th.txt"))];
 
 /// The languages there is a catalog for. The first is the fallback.
 pub const LANGUAGES: [&str; CATALOGS.len()] = {
@@ -100,6 +98,11 @@ fn catalog() -> Arc<(String, Catalog)> {
     refresh();
     let slot = CATALOG.read().unwrap_or_else(|e| e.into_inner());
     slot.as_ref().expect("refresh sets a catalog").clone()
+}
+
+/// Whether the language in use reads right to left.
+pub fn is_rtl() -> bool {
+    stipple::prelude::LayoutDirection::for_language(&catalog().0).is_rtl()
 }
 
 /// The string for `key`.

@@ -57,8 +57,8 @@ icon = "icons/app.svg"
 icon-background = "#0c0611"
 orientations = ["portrait"]
 # The first is the development language; each has a catalog in i18n/.
-# Not yet "ar" and "th", which are translated too: see src/i18n.rs.
-languages = ["en", "da", "de", "es", "fr", "it", "ja", "ko", "nb", "nl", "pl", "pt", "ru", "tr", "zh-Hans", "zh-Hant"]
+# Not yet "th", which is translated too: see src/i18n.rs.
+languages = ["en", "ar", "da", "de", "es", "fr", "it", "ja", "ko", "nb", "nl", "pl", "pt", "ru", "tr", "zh-Hans", "zh-Hant"]
 
 [package.metadata.stipple.ios]
 minimum-os = "15.0"

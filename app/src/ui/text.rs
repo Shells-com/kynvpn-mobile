@@ -204,9 +204,18 @@ fn piece(text: String, size: f64, color: Color, squeezed: bool) -> Element {
 /// `text` wrapping to the width it gets, its lines lined up at `align`.
 pub fn flowing(text: impl Into<String>, size: f64, color: Color, align: Align) -> Element {
     let text = text.into();
-    // Centred lines too: Stipple lines wrapped text up at the start.
+    // In a right-to-left language every text reads from the right, also one
+    // that starts with a number or a Latin name ("0 B received"), which
+    // would otherwise be taken for left-to-right and put in the wrong order.
+    let direction = if crate::i18n::is_rtl() {
+        TextDirection::Rtl
+    } else {
+        TextDirection::Auto
+    };
+    // Centred lines are laid out here too: Stipple lines wrapped text up at
+    // the start.
     if !needs_pieces(&text) && align == Align::Start {
-        return Element::text(text, size, color).wrap();
+        return Element::text(text, size, color).wrap().direction(direction);
     }
     let squeezed = punctuation_is_squeezed();
     let pieces = pieces(&text)
@@ -217,6 +226,7 @@ pub fn flowing(text: impl Into<String>, size: f64, color: Color, align: Align) -
         .gap(0.0)
         .wrap()
         .align(align, Align::Start)
+        .direction(direction)
         .role(Role::Text)
         .a11y_label(text)
 }

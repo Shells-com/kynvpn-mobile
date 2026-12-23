@@ -48,6 +48,10 @@ pub fn app_with_theme(svc: Arc<Services>, theme: Theme) -> App<State> {
             // it needs.
         })
         .on_locale_change(|_, _| i18n::refresh());
+    let app = match platform::font() {
+        Some(font) => app.font(font),
+        None => app,
+    };
     let handle = app.handle();
 
     // The service's status, from whichever thread it changes on.
