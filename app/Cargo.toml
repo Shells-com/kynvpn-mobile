@@ -54,7 +54,7 @@ id = "com.kynvpn.app"
 name = "Kyn VPN"
 build = 1
 icon = "icons/app.svg"
-icon-background = "#0f1720"
+icon-background = "#0c0611"
 orientations = ["portrait"]
 # The first is the development language; each has a catalog in i18n/.
 languages = ["en", "fr", "ja"]
@@ -87,7 +87,11 @@ permissions = ["INTERNET", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_SYSTEM_EXEM
 # ACCESS_NETWORK_STATE: the offline banner, and the service's own watch on
 # the networks under the tunnel.
 network = true
-splash-background = "#0f1720"
-# KynVpnService, and its <service> entry.
+splash-background = "#0c0611"
+# Android 13's themed icons.
+icon-monochrome = "icons/mono.svg"
+# KynVpnService and the Quick Settings tile, their manifest entries, and
+# the icon the status bar and the tile show.
 java = "android/java"
+res = "android/res"
 manifest-fragment = "android/manifest-fragment.xml"

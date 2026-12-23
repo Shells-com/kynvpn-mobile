@@ -15,7 +15,7 @@ your own.
 | `crates/kynvpn-core` | Platform-neutral logic: keys, tunnel configuration (`wg-quick` import), the account API and the signed server list, settings and secrets, routes |
 | `crates/kynvpn-tunnel` | The WireGuard engine (pktkit's `wg::Handler` between a TUN device and a UDP socket) and the session that keeps a tunnel up: connect, reconnect, network changes |
 | `app` | The Stipple app (`cdylib` for Android, binary for iOS and a desktop preview) and the bridge to each platform's VPN service |
-| `app/android` | `KynVpnService` (Java) and its manifest entry, packaged by `cargo stipple` |
+| `app/android` | `KynVpnService` and the Quick Settings tile (Java), their manifest entries and icon, packaged by `cargo stipple` |
 | `app/src/ios`, `app/ios` | The iOS Packet Tunnel extension and the entitlements |
 | `app/i18n` | The app's strings: English, French, Japanese |
 | `docs/PLAN.md` | Architecture and what is left to do |

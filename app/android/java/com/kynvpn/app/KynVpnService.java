@@ -60,6 +60,19 @@ public final class KynVpnService extends VpnService {
     /** The service, while there is one. */
     private static volatile KynVpnService instance;
 
+    /** What the tunnel last said of itself, for the Quick Settings tile. */
+    private static volatile String statusText;
+
+    /** Whether the tunnel is up or coming up. */
+    static boolean isOn() {
+        return running;
+    }
+
+    /** "Connecting…", "Connected to Tokyo": what the notification says. */
+    static String statusText() {
+        return statusText;
+    }
+
     /** What the notification last said, to show it again. */
     private volatile String lastText;
 
@@ -196,7 +209,9 @@ public final class KynVpnService extends VpnService {
         // Android restarts the service after killing the process.
         running = true;
         // Within five seconds of startForegroundService, or the app is killed.
-        showNotification(nativeText("notification.connecting"), true);
+        statusText = nativeText("notification.connecting");
+        showNotification(statusText, true);
+        KynTileService.refresh(this);
         watchNetworks();
         nativeConnect();
         return START_STICKY;
@@ -217,6 +232,7 @@ public final class KynVpnService extends VpnService {
         }
         unwatchNetworks();
         running = false;
+        KynTileService.refresh(this);
         if (instance == this) {
             instance = null;
         }
@@ -290,7 +306,9 @@ public final class KynVpnService extends VpnService {
             showNotification(text, false);
             shutDown(true);
         } else if (running) {
+            statusText = text;
             showNotification(text, true);
+            KynTileService.refresh(this);
         }
     }
 
@@ -318,7 +336,7 @@ public final class KynVpnService extends VpnService {
         } else {
             b = new Notification.Builder(this).setPriority(Notification.PRIORITY_LOW);
         }
-        b.setSmallIcon(android.R.drawable.ic_lock_lock)
+        b.setSmallIcon(R.drawable.ic_kyn)
                 .setContentTitle(nativeText("app.name"))
                 .setContentText(text)
                 .setOngoing(ongoing)
@@ -371,6 +389,7 @@ public final class KynVpnService extends VpnService {
     private void shutDown(boolean keep) {
         finished = true;
         running = false;
+        KynTileService.refresh(this);
         unwatchNetworks();
         if (Build.VERSION.SDK_INT >= 24) {
             stopForeground(keep ? STOP_FOREGROUND_DETACH : STOP_FOREGROUND_REMOVE);

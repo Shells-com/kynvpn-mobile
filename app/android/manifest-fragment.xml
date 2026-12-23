@@ -23,5 +23,21 @@
       <meta-data android:name="android.net.VpnService.SUPPORTS_ALWAYS_ON"
           android:value="true"/>
     </service>
+    <!-- The Quick Settings tile. Only the system may bind it. An active
+         tile: the app says when its state changes, rather than being
+         started each time the shade opens. -->
+    <service android:name=".KynTileService"
+        android:exported="true"
+        android:label="Kyn VPN"
+        android:icon="@drawable/ic_kyn"
+        android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE"/>
+      </intent-filter>
+      <meta-data android:name="android.service.quicksettings.ACTIVE_TILE"
+          android:value="true"/>
+      <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+          android:value="true"/>
+    </service>
   </application>
 </manifest>

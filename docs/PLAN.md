@@ -94,7 +94,7 @@ handshake test, Stipple app with a preview controller. Builds for
 - [ ] A Linux test harness: the engine on a real TUN (pktkit `tuntap`) against
       a real WireGuard server, in CI under a network namespace.
 
-### M2: Android (done, tested on an API 35 emulator)
+### M2: Android (done, tested on API 33 and 35 emulators)
 - [x] `KynVpnService extends VpnService`: native methods into the `.so`;
       `Builder` from the session's interface (addresses, routes, DNS, MTU),
       `establish()`, `protect()` the UDP socket.
@@ -107,7 +107,9 @@ handshake test, Stipple app with a preview controller. Builds for
       `SERVICE_INTERFACE`, at boot. Lockdown ("Block connections without
       VPN") is the system's; the settings screen links to it.
 - [x] Per-app split tunnelling (`addDisallowedApplication`).
-- [ ] Quick Settings tile (`TileService`).
+- [x] Quick Settings tile (`KynTileService`): on and off without the app,
+      also when the app isn't running; it opens the app when the VPN's
+      consent is still to be given.
 - [ ] A physical device; Android 7 to 11 (a process started for the
       service alone gives Stipple the `JavaVM` from `JNI_OnLoad`).
 
@@ -152,8 +154,10 @@ is found).
 - [x] Offline state in the UI.
 - [x] Import a `wg-quick` file (document picker, or pasted).
 - [x] Localization: English, French, Japanese.
-- [ ] Brand assets (the icon is a placeholder), the desktop client's other
-      languages.
+- [x] The brand's icon, redrawn as vectors from the desktop client's
+      (`app/icons`; one colour for Android's themed icons, the status bar
+      and the tile).
+- [ ] The desktop client's other languages.
 - [ ] Store listings, signing keys, CI for both platforms.
 
 ## Upstream
