@@ -128,16 +128,16 @@ fn ping_and_tcp_through_the_kernels_wireguard() {
     let _ = Command::new("ip").args(["link", "del", WG]).status();
     let mut cleanup = Cleanup(None);
 
-    let key_file = std::env::temp_dir().join(format!("kyn-test-{}.key", std::process::id()));
-    std::fs::write(&key_file, server_key.to_base64()).unwrap();
     sh(&format!("ip netns add {NETNS}"));
     sh(&format!("ip link add {WG} type wireguard"));
+    // The key on its standard input: where AppArmor confines `wg` (Ubuntu),
+    // it may not read a file of ours.
     sh(&format!(
-        "wg set {WG} listen-port {PORT} private-key {} peer {} allowed-ips {CLIENT}/32",
-        key_file.display(),
+        "printf %s '{}' | wg set {WG} listen-port {PORT} private-key /dev/stdin \
+         peer {} allowed-ips {CLIENT}/32",
+        server_key.to_base64(),
         client_key.public_key().unwrap().to_base64()
     ));
-    let _ = std::fs::remove_file(&key_file);
     sh(&format!("ip link set {WG} netns {NETNS}"));
     sh(&format!("ip -n {NETNS} addr add {SERVER}/24 dev {WG}"));
     sh(&format!("ip -n {NETNS} link set {WG} mtu {MTU} up"));

@@ -62,7 +62,7 @@ With Stipple's packaging tool (`cargo install stipple`), in `app/`:
 ```sh
 cargo stipple android                         # .aab for Google Play, and a universal APK
 cargo stipple android --abi arm64-v8a --features test-token   # a development build
-cargo stipple ios                             # .app and .ipa
+cargo stipple ios --bin kynvpn                # .app and .ipa (the other bin is the extension)
 ```
 
 It reads `[package.metadata.stipple]` in `app/Cargo.toml`. The Android
@@ -85,13 +85,13 @@ provisioning profile each:
 STIPPLE_IOS_SIGN_IDENTITY="Apple Development: …" \
 STIPPLE_IOS_PROVISIONING_PROFILE=app.mobileprovision \
 STIPPLE_IOS_PROVISIONING_PROFILE_TUNNEL=tunnel.mobileprovision \
-    cargo stipple ios
+    cargo stipple ios --bin kynvpn
 ```
 
 The simulator runs the app but not the tunnel:
 
 ```sh
-cargo stipple ios --simulator --features test-token
+cargo stipple ios --bin kynvpn --simulator --features test-token
 SIMCTL_CHILD_KYNVPN_TEST=signin,connect xcrun simctl launch booted com.kynvpn.app
 SIMCTL_CHILD_KYNVPN_TUNNEL_SELFTEST=1 xcrun simctl spawn booted "…/Tunnel.appex/tunnel"
 ```

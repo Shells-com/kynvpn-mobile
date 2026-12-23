@@ -149,10 +149,10 @@ jobs:
           cargo install stipple --version "$version" --locked --bin cargo-stipple
       - name: Package for the simulator
         working-directory: app
-        run: cargo stipple ios --simulator --features test-token
+        run: cargo stipple ios --bin kynvpn --simulator --features test-token
       - name: Run it in a simulator
         run: |
-          app=$(ls -d target/stipple-package/ios-simulator/*.app 2>/dev/null || ls -d target/stipple-package/ios*/*.app | head -1)
+          app="target/stipple-package/ios-sim/Kyn VPN.app"
           udid=$(xcrun simctl list devices available -j \
             | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if "iPhone" in x["name"]))')
           xcrun simctl boot "$udid"
@@ -167,7 +167,7 @@ jobs:
           grep -q "true" selftest.txt
       - name: Package for a device (ad hoc)
         working-directory: app
-        run: cargo stipple ios
+        run: cargo stipple ios --bin kynvpn
       - uses: actions/upload-artifact@v4
         with:
           name: kynvpn-ios
