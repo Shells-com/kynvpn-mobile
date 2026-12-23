@@ -83,7 +83,9 @@ entitlements = "ios/tunnel.entitlements"
 
 [package.metadata.stipple.android]
 lib-name = "kynvpn"
-min-sdk = 24
+# Android 8.0. On Android 7 Stipple's own classes don't load (stipple#111),
+# and without them the VPN's consent can't be asked for.
+min-sdk = 26
 permissions = ["INTERNET", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_SYSTEM_EXEMPTED", "POST_NOTIFICATIONS"]
 # ACCESS_NETWORK_STATE: the offline banner, and the service's own watch on
 # the networks under the tunnel.

@@ -96,7 +96,7 @@ handshake test, Stipple app with a preview controller. Builds for
       both sides (`crates/kynvpn-tunnel/tests/linux_tun.rs`, run as root in
       CI): ping, a full-size packet, 8 MiB of TCP each way.
 
-### M2: Android (done, tested on emulators: Android 11, 13 and 15)
+### M2: Android (done, tested on emulators: Android 8, 11, 13 and 15)
 - [x] `KynVpnService extends VpnService`: native methods into the `.so`;
       `Builder` from the session's interface (addresses, routes, DNS, MTU),
       `establish()`, `protect()` the UDP socket.
@@ -112,10 +112,13 @@ handshake test, Stipple app with a preview controller. Builds for
 - [x] Quick Settings tile (`KynTileService`): on and off without the app,
       also when the app isn't running; it opens the app when the VPN's
       consent is still to be given.
-- [x] Before Android 12: on an Android 11 emulator the tile starts the
+- [x] Before Android 12: on Android 8 and 11 emulators the tile starts the
       service in a process with no activity, which reads the account's
       token and connects (Stipple has the `JavaVM` from `JNI_OnLoad`).
-- [ ] A physical device, and Android 7 to 10.
+- [x] The oldest Android is 8.0 (`min-sdk = 26`). On Android 7 the app
+      starts and signs in but can't ask for the VPN's consent, as
+      Stipple's own classes don't load there (stipple#111).
+- [ ] A physical device.
 
 ### M3: iOS (written; builds and packages; not yet run on a device)
 Network Extensions don't run in the simulator, so the tunnel itself has
@@ -199,3 +202,4 @@ possible:
 | [stipple#108](https://github.com/KarpelesLab/stipple/issues/108) | Full-width punctuation in Japanese and Chinese has no width, and what follows is drawn over it | `ui/text.rs` gives each mark its square back in text it lays out; labels and placeholders avoid such marks mid-line |
 | [stipple#109](https://github.com/KarpelesLab/stipple/issues/109) | Text wraps at spaces only: not in Japanese, Chinese or Thai | `ui/text.rs` lays such text out as a wrapping row of the pieces a line may break between (Thai from a word list, `i18n/th.words`) |
 | [stipple#110](https://github.com/KarpelesLab/stipple/issues/110) | No font for Arabic or Thai on Android: empty boxes | The two languages are left out of the list (`i18n.rs`, `Cargo.toml`) |
+| [stipple#111](https://github.com/KarpelesLab/stipple/issues/111) | On Android 7 Stipple's run-time classes don't load: no activity results, so no VPN consent | `min-sdk = 26` |
