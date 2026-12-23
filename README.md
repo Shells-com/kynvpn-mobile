@@ -88,6 +88,17 @@ STIPPLE_IOS_PROVISIONING_PROFILE_TUNNEL=tunnel.mobileprovision \
     cargo stipple ios --bin kynvpn
 ```
 
+Or let Xcode sign, with the account under Xcode > Settings > Accounts: it
+makes the app ids (with the Network Extensions capability and the app
+group) and the profiles in the team by itself. `STIPPLE_IOS_UPLOAD=1` then
+sends the build to App Store Connect instead of writing the `.ipa`, once
+the app's record exists there:
+
+```sh
+STIPPLE_IOS_TEAM_ID=VMDDRAJZ7W cargo stipple ios --bin kynvpn
+STIPPLE_IOS_TEAM_ID=VMDDRAJZ7W STIPPLE_IOS_UPLOAD=1 cargo stipple ios --bin kynvpn
+```
+
 The simulator runs the app but not the tunnel:
 
 ```sh

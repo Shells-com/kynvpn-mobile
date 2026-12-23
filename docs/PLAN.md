@@ -140,11 +140,16 @@ is found).
       through the app group as keychain access group.
 - [x] On-demand rules; `includeAllNetworks` as the kill switch;
       `excludeLocalNetworks` for LAN access.
-- [ ] **A device.** Needs the app ids `com.kynvpn.app` and
-      `com.kynvpn.app.tunnel` in the developer account with the Network
-      Extensions capability and the app group `group.com.kynvpn.app`, and a
-      provisioning profile for each. Expect to fix things there: the block
-      and message signatures were written from the headers, not run.
+- [x] Signed for the store: Xcode made the app ids `com.kynvpn.app` and
+      `com.kynvpn.app.tunnel` (Network Extensions, the app group
+      `group.com.kynvpn.app`) and their profiles in the E Shells Inc. team
+      (`STIPPLE_IOS_TEAM_ID=VMDDRAJZ7W cargo stipple ios --bin kynvpn`).
+- [ ] The upload (`STIPPLE_IOS_UPLOAD=1`): App Store Connect has no app
+      record for `com.kynvpn.app` yet, and one can only be made on its
+      website.
+- [ ] **A device** (through TestFlight once uploaded). Expect to fix things
+      there: the block and message signatures were written from the
+      headers, not run.
 - [ ] The extension's memory under load (iOS allows it about 50 MB).
 
 ### M4: Account and servers (done)
@@ -180,9 +185,8 @@ is found).
       simulator build is launched.
 - [x] What the stores ask (`docs/STORE.md`): the listing's text and the
       declarations a VPN app makes.
-- [ ] The signing keys and the store accounts themselves: an upload key
-      for Google Play; for the App Store the app ids, the Network
-      Extensions capability, the app group and the profiles (see M3).
+- [ ] An upload key for Google Play, and the app's records in the Play
+      Console and in App Store Connect.
 
 ## Upstream
 
