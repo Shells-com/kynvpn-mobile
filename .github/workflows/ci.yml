@@ -21,12 +21,8 @@ jobs:
   # Formatting, lints and the tests that run anywhere: the core, the engine
   # and the session against in-process servers, the UI headless.
   test:
-    name: Test (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
+    name: Test
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -135,16 +131,17 @@ jobs:
             target/stipple-package/android/*-universal.apk
           if-no-files-found: error
 
-  # The iOS app with its Packet Tunnel extension: a simulator build, which
+  # The tests again on macOS, then the iOS app with its Packet Tunnel
+  # extension: a simulator build, which
   # is launched (the app starts; the extension's self-test finds its class,
   # its network settings and the shared container), and a device build
   # signed ad hoc.
   ios:
-    name: Lint and package (iOS)
+    name: Test on macOS, lint and package (iOS)
+    # One job for everything that needs a Mac: GitHub's macOS runners are
+    # few, and it gives up on a job none took within a quarter of an hour
+    # (run the job again then).
     runs-on: macos-latest
-    # After the tests, not beside them: GitHub gives up on a job no macOS
-    # runner took within a quarter of an hour.
-    needs: test
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -152,6 +149,8 @@ jobs:
           components: clippy
           targets: aarch64-apple-ios, aarch64-apple-ios-sim
       - uses: Swatinem/rust-cache@v2
+      - name: The tests, on macOS
+        run: cargo test --workspace
       - name: Lint the code only iOS compiles
         run: cargo clippy -p kynvpn --features test-token --target aarch64-apple-ios
       - name: The packaging tool, of the Stipple release the app uses
