@@ -15,6 +15,7 @@ signin.error.credentials = Неверный адрес эл. почты или �
 signin.error.network = Нет связи с Kyn VPN. Проверьте подключение и повторите попытку.
 signin.error.other = Не удалось войти ({detail}).
 signin.expired = Вы вышли из учетной записи. Войдите снова, чтобы подключиться.
+signin.data = Чтобы выполнить вход, приложение отправляет имя пользователя и пароль в Kyn VPN. В нем нет аналитики и рекламы.
 
 home.connect = Подключить
 home.disconnect = Отключить
@@ -129,5 +130,8 @@ notification.connecting = Подключение…
 notification.connected = Подключено: {location}
 notification.reconnecting = Повторное подключение…
 notification.failed = Не подключено
+
+legal.privacy = Политика конфиденциальности
+legal.terms = Условия использования
 
 back = Назад

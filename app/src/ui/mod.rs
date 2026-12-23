@@ -118,6 +118,17 @@ fn beside(main: Element, trailing: Vec<Element>, gap: f64) -> Element {
         .align(Align::Stretch, Align::Center)
 }
 
+/// Kyn VPN's privacy policy and terms.
+const PRIVACY_URL: &str = "https://www.kynvpn.com/privacy";
+const TERMS_URL: &str = "https://www.kynvpn.com/terms";
+
+/// A text button that opens a page in the browser.
+fn link(cx: &mut Cx<State>, text: String, url: &'static str) -> Element {
+    text_button(cx, text).on_tap(cx, move |_: &mut State| {
+        let _ = stipple::platform::open_url(url);
+    })
+}
+
 /// A section's title in a settings list.
 fn section(cx: &Cx<State>, text: impl Into<String>) -> Element {
     let theme = *cx.theme();

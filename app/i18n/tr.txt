@@ -15,6 +15,7 @@ signin.error.credentials = E-posta veya şifre hatalı.
 signin.error.network = Kyn VPN'e ulaşılamıyor. Bağlantınızı kontrol edip tekrar deneyin.
 signin.error.other = Giriş yapılamadı ({detail}).
 signin.expired = Oturumunuz kapatıldı. Bağlanmak için tekrar giriş yapın.
+signin.data = Oturum açmanız için uygulama kullanıcı adınızı ve şifrenizi Kyn VPN'e gönderir. Uygulamada analiz aracı veya reklam yoktur.
 
 home.connect = Bağlan
 home.disconnect = Bağlantıyı kes
@@ -125,5 +126,8 @@ notification.connecting = Bağlanıyor…
 notification.connected = Bağlandı: {location}
 notification.reconnecting = Yeniden bağlanıyor…
 notification.failed = Bağlı değil
+
+legal.privacy = Gizlilik politikası
+legal.terms = Hizmet şartları
 
 back = Geri

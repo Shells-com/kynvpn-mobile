@@ -15,6 +15,7 @@ signin.error.credentials = Nieprawidłowy e-mail lub hasło.
 signin.error.network = Nie można połączyć się z Kyn VPN. Sprawdź połączenie i spróbuj ponownie.
 signin.error.other = Logowanie nie powiodło się ({detail}).
 signin.expired = Wylogowano Cię. Zaloguj się ponownie, aby się połączyć.
+signin.data = Aby Cię zalogować, aplikacja wysyła nazwę użytkownika i hasło do Kyn VPN. Nie zawiera narzędzi analitycznych ani reklam.
 
 home.connect = Połącz
 home.disconnect = Rozłącz
@@ -129,5 +130,8 @@ notification.connecting = Łączenie…
 notification.connected = Połączono: {location}
 notification.reconnecting = Ponowne łączenie…
 notification.failed = Nie połączono
+
+legal.privacy = Polityka prywatności
+legal.terms = Warunki korzystania z usługi
 
 back = Wstecz

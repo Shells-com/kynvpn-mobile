@@ -16,6 +16,7 @@ signin.error.credentials = That email or password isn't right.
 signin.error.network = Kyn VPN can't be reached. Check your connection and try again.
 signin.error.other = Signing in failed ({detail}).
 signin.expired = You've been signed out. Sign in again to connect.
+signin.data = To sign you in, the app sends your user name and password to Kyn VPN. It has no analytics and no advertising.
 
 home.connect = Connect
 home.disconnect = Disconnect
@@ -126,5 +127,8 @@ notification.connecting = Connecting…
 notification.connected = Connected to {location}
 notification.reconnecting = Reconnecting…
 notification.failed = Not connected
+
+legal.privacy = Privacy policy
+legal.terms = Terms of service
 
 back = Back

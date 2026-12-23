@@ -91,10 +91,12 @@ handshake test, Stipple app with a preview controller. Builds for
       IPv6 endpoints.
 - [ ] Batch reads and writes (`recvmmsg`/`sendmmsg` on Android) if profiling
       on a phone calls for it.
-- [ ] A Linux test harness: the engine on a real TUN (pktkit `tuntap`) against
-      a real WireGuard server, in CI under a network namespace.
+- [x] A Linux test harness: the engine on a real TUN device against the
+      kernel's WireGuard in a network namespace, with the system's TCP/IP on
+      both sides (`crates/kynvpn-tunnel/tests/linux_tun.rs`, run as root in
+      CI): ping, a full-size packet, 8 MiB of TCP each way.
 
-### M2: Android (done, tested on API 33 and 35 emulators)
+### M2: Android (done, tested on emulators: Android 11, 13 and 15)
 - [x] `KynVpnService extends VpnService`: native methods into the `.so`;
       `Builder` from the session's interface (addresses, routes, DNS, MTU),
       `establish()`, `protect()` the UDP socket.
@@ -110,8 +112,10 @@ handshake test, Stipple app with a preview controller. Builds for
 - [x] Quick Settings tile (`KynTileService`): on and off without the app,
       also when the app isn't running; it opens the app when the VPN's
       consent is still to be given.
-- [ ] A physical device; Android 7 to 11 (a process started for the
-      service alone gives Stipple the `JavaVM` from `JNI_OnLoad`).
+- [x] Before Android 12: on an Android 11 emulator the tile starts the
+      service in a process with no activity, which reads the account's
+      token and connects (Stipple has the `JavaVM` from `JNI_OnLoad`).
+- [ ] A physical device, and Android 7 to 10.
 
 ### M3: iOS (written; builds and packages; not yet run on a device)
 Network Extensions don't run in the simulator, so the tunnel itself has
@@ -146,7 +150,10 @@ is found).
 - [x] Sign-in with a user name and password; the token in the secure store.
 - [x] Location picker with latency and favourites; "Automatic" takes the
       fastest.
-- [ ] Browser sign-in (deep link back), if the account system grows one.
+- [ ] Sign-in by a link sent by email. The backend has the desktop
+      client's `login_link`, but the desktop client keeps it off (no
+      `email_login` flag in its release channel), so the app doesn't offer
+      it either.
 
 ### M5: Product
 - [x] Settings: custom DNS, LAN access, split tunnelling on Android, the
@@ -161,7 +168,15 @@ is found).
       translated and wait for fonts (stipple#110). `tests/languages.rs`
       walks the app in each and checks that nothing runs off the screen
       or over other text.
-- [ ] Store listings, signing keys, CI for both platforms.
+- [x] CI for both platforms (`.github/workflows/ci.yml`): tests, lints,
+      the Linux TUN test, the Android bundle and APK (signed with the
+      upload key when the repository has it as secrets), the iOS app, whose
+      simulator build is launched.
+- [x] What the stores ask (`docs/STORE.md`): the listing's text and the
+      declarations a VPN app makes.
+- [ ] The signing keys and the store accounts themselves: an upload key
+      for Google Play; for the App Store the app ids, the Network
+      Extensions capability, the app group and the profiles (see M3).
 
 ## Upstream
 

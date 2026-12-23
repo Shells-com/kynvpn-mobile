@@ -15,6 +15,7 @@ signin.error.credentials = Het e-mailadres of wachtwoord klopt niet.
 signin.error.network = Kyn VPN is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.
 signin.error.other = Inloggen mislukt ({detail}).
 signin.expired = Je bent uitgelogd. Log opnieuw in om verbinding te maken.
+signin.data = Om je aan te melden stuurt de app je gebruikersnaam en wachtwoord naar Kyn VPN. De app bevat geen analytics en geen advertenties.
 
 home.connect = Verbinden
 home.disconnect = Verbinding verbreken
@@ -125,5 +126,8 @@ notification.connecting = Verbinden…
 notification.connected = Verbonden met {location}
 notification.reconnecting = Opnieuw verbinden…
 notification.failed = Niet verbonden
+
+legal.privacy = Privacybeleid
+legal.terms = Servicevoorwaarden
 
 back = Terug

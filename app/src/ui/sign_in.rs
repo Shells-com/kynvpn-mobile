@@ -1,6 +1,6 @@
 //! Signing in to the account.
 
-use super::{label, muted, problem, text_button};
+use super::{PRIVACY_URL, TERMS_URL, label, link, muted, problem, text_button};
 use crate::i18n::t;
 use crate::model::State;
 use stipple::prelude::*;
@@ -75,6 +75,11 @@ pub fn view(state: &State, cx: &mut Cx<State>) -> Element {
             }
         }),
     );
+    // What the app does with what is typed here, said before it is used
+    // (the App Store asks that of a VPN app), and where the rest is said.
+    form.push(muted(cx, t("signin.data")));
+    form.push(link(cx, t("legal.privacy"), PRIVACY_URL));
+    form.push(link(cx, t("legal.terms"), TERMS_URL));
 
     // As wide as a phone, in the middle of anything wider. A width and not
     // a limit: a centred column is otherwise as wide as its content, which
@@ -89,11 +94,4 @@ pub fn view(state: &State, cx: &mut Cx<State>) -> Element {
                 .align_self(Align::Center),
         )
         .grow(1.0)
-}
-
-/// A text button that opens a page in the browser.
-fn link(cx: &mut Cx<State>, text: String, url: &'static str) -> Element {
-    text_button(cx, text).on_tap(cx, move |_: &mut State| {
-        let _ = stipple::platform::open_url(url);
-    })
 }

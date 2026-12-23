@@ -221,6 +221,18 @@ mod tests {
         }
     }
 
+    /// Stipple draws the full-width marks that sit in the middle of their
+    /// square out of place (stipple#108), and nothing in the app makes up
+    /// for it: the catalogs use the narrow ones.
+    #[test]
+    fn no_full_width_marks_stipple_misplaces() {
+        for (lang, text) in all() {
+            for mark in ['：', '；', '！', '？'] {
+                assert!(!text.contains(mark), "{lang} has {mark}");
+            }
+        }
+    }
+
     #[test]
     fn formats_and_plurals() {
         let en = catalog_for("en");

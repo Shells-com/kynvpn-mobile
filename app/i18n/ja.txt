@@ -7,7 +7,7 @@ signin.username = メールアドレスまたはユーザー名
 signin.password = パスワード
 signin.submit = サインイン
 signin.working = サインイン中…
-signin.forgot = パスワードをお忘れですか？
+signin.forgot = パスワードをお忘れですか?
 signin.create = アカウントを作成
 signin.import = WireGuard ファイルを使う
 signin.error.empty = メールアドレスとパスワードを入力してください。
@@ -15,6 +15,7 @@ signin.error.credentials = メールアドレスまたはパスワードが正�
 signin.error.network = Kyn VPN に接続できません。通信環境を確認して、もう一度お試しください。
 signin.error.other = サインインできませんでした（{detail}）。
 signin.expired = サインアウトされました。接続するにはもう一度サインインしてください。
+signin.data = サインインのために、ユーザー名とパスワードを Kyn VPN に送信します。このアプリに解析ツールや広告はありません。
 
 home.connect = 接続
 home.disconnect = 切断
@@ -38,12 +39,12 @@ status.failed = 接続できませんでした
 
 error.signed_out = もう一度サインインしてください。
 error.no_config = 接続に使う設定がまだありません。
-error.bad_config = WireGuard ファイルを使用できません：{detail}
+error.bad_config = WireGuard ファイルを使用できません: {detail}
 error.no_servers = このロケーションには現在利用できるサーバーがありません。
 error.permission = VPN を設定するには許可が必要です。
 error.network = サーバーに接続できません。再試行を続けています。
 error.network.final = サーバーに接続できません。
-error.interface = システムが VPN の開始を許可しませんでした：{detail}
+error.interface = システムが VPN の開始を許可しませんでした: {detail}
 
 locations.title = ロケーション
 locations.automatic = 自動
@@ -83,7 +84,7 @@ settings.wireguard = WireGuard ファイル
 settings.wireguard.hint = WireGuard の設定ファイルを使って、ご自身のサーバーに接続できます。
 settings.wireguard.import = ファイルを読み込む…
 settings.wireguard.paste = 設定を貼り付ける
-settings.wireguard.current = 読み込み済み：{name}
+settings.wireguard.current = 読み込み済み: {name}
 settings.wireguard.remove = 削除
 settings.mode = 接続方法
 settings.mode.account = Kyn VPN
@@ -113,7 +114,7 @@ import.submit = 読み込む
 import.file = ファイルを選択…
 import.done = WireGuard の設定を読み込みました
 import.removed = WireGuard の設定を削除しました
-import.error = この設定は Kyn VPN では使用できません：{detail}
+import.error = この設定は Kyn VPN では使用できません: {detail}
 import.error.read = ファイルを読み込めませんでした。
 import.name = WireGuard
 
@@ -123,5 +124,8 @@ notification.connecting = 接続中…
 notification.connected = {location} に接続済み
 notification.reconnecting = 再接続中…
 notification.failed = 未接続
+
+legal.privacy = プライバシーポリシー
+legal.terms = 利用規約
 
 back = 戻る

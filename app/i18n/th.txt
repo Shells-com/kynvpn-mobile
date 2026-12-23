@@ -15,6 +15,7 @@ signin.error.credentials = อีเมลหรือรหัสผ่าน�
 signin.error.network = ติดต่อ Kyn VPN ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง
 signin.error.other = เข้าสู่ระบบไม่สำเร็จ ({detail})
 signin.expired = คุณออกจากระบบแล้ว เข้าสู่ระบบอีกครั้งเพื่อเชื่อมต่อ
+signin.data = เพื่อลงชื่อเข้าใช้ แอปจะส่งชื่อผู้ใช้และรหัสผ่านของคุณไปยัง Kyn VPN แอปนี้ไม่มีเครื่องมือวิเคราะห์และไม่มีโฆษณา
 
 home.connect = เชื่อมต่อ
 home.disconnect = ยกเลิกการเชื่อมต่อ
@@ -123,5 +124,8 @@ notification.connecting = กำลังเชื่อมต่อ…
 notification.connected = เชื่อมต่อกับ {location} แล้ว
 notification.reconnecting = กำลังเชื่อมต่อใหม่…
 notification.failed = ไม่ได้เชื่อมต่อ
+
+legal.privacy = นโยบายความเป็นส่วนตัว
+legal.terms = ข้อกำหนดในการให้บริการ
 
 back = กลับ

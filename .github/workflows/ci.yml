@@ -106,11 +106,26 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
           curl -sSfL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+      # With the upload key in the repository's secrets (ANDROID_KEYSTORE:
+      # the keystore in base64; ANDROID_KEYSTORE_PASSWORD; ANDROID_KEY_ALIAS)
+      # the bundle is the one to upload to Google Play; without, it is
+      # signed with a debug key. Pull requests from forks have no secrets.
       - name: Package
         working-directory: app
         env:
           BUNDLETOOL: ${{ runner.temp }}/bundletool.jar
-        run: cargo stipple android
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          STIPPLE_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          STIPPLE_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE" ]; then
+            printf %s "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            export STIPPLE_ANDROID_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          else
+            unset STIPPLE_ANDROID_KEYSTORE_PASSWORD STIPPLE_ANDROID_KEY_ALIAS
+          fi
+          cargo stipple android
+          rm -f "$RUNNER_TEMP/upload.jks"
       - name: What the APK declares
         run: |
           apk=$(ls target/stipple-package/android/*-universal.apk)

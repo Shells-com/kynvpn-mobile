@@ -142,8 +142,10 @@ fn needs_pieces(text: &str) -> bool {
 }
 
 /// Full-width punctuation that sits in the left half of its square, and
-/// in the right half: where Stipple loses its width.
-const CLOSING: &str = "、。，．：；！？）］｝」』】〕〉》";
+/// in the right half: where Stipple loses its width. (The marks that sit in
+/// the middle, `：` and `？`, it moves as well: the catalogs use the narrow
+/// ones.)
+const CLOSING: &str = "、。，．）］｝」』】〕〉》";
 const OPENING: &str = "（［｛「『【〔〈《";
 
 /// Whether Stipple squeezes full-width punctuation to no width at all

@@ -1,6 +1,6 @@
 //! Settings, the account, split tunnelling and importing a WireGuard file.
 
-use super::{beside, label, muted, nav_row, page, problem, section};
+use super::{PRIVACY_URL, TERMS_URL, beside, label, muted, nav_row, page, problem, section};
 use crate::i18n::{t, tf, tn};
 use crate::model::{Page, State};
 use kynvpn_core::store::Mode;
@@ -215,6 +215,11 @@ pub fn view(state: &State, cx: &mut Cx<State>) -> Element {
 
     // ---- About ----
     rows.push(section(cx, t("settings.about")));
+    for (key, url) in [("legal.privacy", PRIVACY_URL), ("legal.terms", TERMS_URL)] {
+        rows.push(nav_row(cx, t(key), None, move |_: &mut State| {
+            let _ = stipple::platform::open_url(url);
+        }));
+    }
     rows.push(muted(
         cx,
         tf(

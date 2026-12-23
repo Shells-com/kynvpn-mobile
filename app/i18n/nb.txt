@@ -15,6 +15,7 @@ signin.error.credentials = E-postadressen eller passordet er feil.
 signin.error.network = Får ikke kontakt med Kyn VPN. Sjekk tilkoblingen din og prøv på nytt.
 signin.error.other = Innloggingen mislyktes ({detail}).
 signin.expired = Du har blitt logget ut. Logg inn igjen for å koble til.
+signin.data = For å logge deg på sender appen brukernavnet og passordet ditt til Kyn VPN. Den inneholder verken analyseverktøy eller reklame.
 
 home.connect = Koble til
 home.disconnect = Koble fra
@@ -125,5 +126,8 @@ notification.connecting = Kobler til…
 notification.connected = Koblet til {location}
 notification.reconnecting = Kobler til på nytt…
 notification.failed = Ikke tilkoblet
+
+legal.privacy = Personvernerklæring
+legal.terms = Vilkår for bruk
 
 back = Tilbake

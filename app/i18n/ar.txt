@@ -15,6 +15,7 @@ signin.error.credentials = البريد الإلكتروني أو كلمة ال�
 signin.error.network = تعذّر الوصول إلى Kyn VPN. تحقق من اتصالك وحاول مرة أخرى.
 signin.error.other = تعذّر تسجيل الدخول ({detail}).
 signin.expired = تم تسجيل خروجك. سجّل الدخول مرة أخرى للاتصال.
+signin.data = لتسجيل دخولك، يرسل التطبيق اسم المستخدم وكلمة المرور إلى Kyn VPN. لا يحتوي التطبيق على أدوات تحليل ولا إعلانات.
 
 home.connect = اتصال
 home.disconnect = قطع الاتصال
@@ -133,5 +134,8 @@ notification.connecting = جارٍ الاتصال…
 notification.connected = متصل بـ {location}
 notification.reconnecting = جارٍ إعادة الاتصال…
 notification.failed = غير متصل
+
+legal.privacy = سياسة الخصوصية
+legal.terms = شروط الخدمة
 
 back = رجوع

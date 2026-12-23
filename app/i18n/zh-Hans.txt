@@ -7,7 +7,7 @@ signin.username = 电子邮件或用户名
 signin.password = 密码
 signin.submit = 登录
 signin.working = 正在登录…
-signin.forgot = 忘记密码？
+signin.forgot = 忘记密码?
 signin.create = 创建账户
 signin.import = 改用 WireGuard 文件
 signin.error.empty = 请输入电子邮件和密码。
@@ -15,6 +15,7 @@ signin.error.credentials = 电子邮件或密码不正确。
 signin.error.network = 无法连接到 Kyn VPN。请检查网络连接后重试。
 signin.error.other = 登录失败（{detail}）。
 signin.expired = 您已退出登录。请重新登录后再连接。
+signin.data = 为了登录，应用会将您的用户名和密码发送给 Kyn VPN。本应用不含分析工具，也没有广告。
 
 home.connect = 连接
 home.disconnect = 断开连接
@@ -38,12 +39,12 @@ status.failed = 无法连接
 
 error.signed_out = 请重新登录。
 error.no_config = 还没有可用于连接的配置。
-error.bad_config = 无法使用该 WireGuard 文件：{detail}
+error.bad_config = 无法使用该 WireGuard 文件: {detail}
 error.no_servers = 该位置目前没有可用的服务器。
 error.permission = Kyn VPN 需要您的许可才能设置 VPN。
 error.network = 无法连接到服务器。Kyn VPN 会继续重试。
 error.network.final = 无法连接到服务器。
-error.interface = 系统不允许启动 VPN：{detail}
+error.interface = 系统不允许启动 VPN: {detail}
 
 locations.title = 位置
 locations.automatic = 自动
@@ -83,7 +84,7 @@ settings.wireguard = WireGuard 文件
 settings.wireguard.hint = 使用 WireGuard 配置文件连接到您自己的服务器。
 settings.wireguard.import = 导入文件…
 settings.wireguard.paste = 粘贴配置
-settings.wireguard.current = 已导入：{name}
+settings.wireguard.current = 已导入: {name}
 settings.wireguard.remove = 删除
 settings.mode = 连接方式
 settings.mode.account = Kyn VPN
@@ -113,7 +114,7 @@ import.submit = 导入
 import.file = 选择文件…
 import.done = 已导入 WireGuard 配置
 import.removed = 已删除 WireGuard 配置
-import.error = Kyn VPN 无法使用此配置：{detail}
+import.error = Kyn VPN 无法使用此配置: {detail}
 import.error.read = 无法读取该文件。
 import.name = WireGuard
 
@@ -123,5 +124,8 @@ notification.connecting = 正在连接…
 notification.connected = 已连接到 {location}
 notification.reconnecting = 正在重新连接…
 notification.failed = 未连接
+
+legal.privacy = 隐私政策
+legal.terms = 服务条款
 
 back = 返回

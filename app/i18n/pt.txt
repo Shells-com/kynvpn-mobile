@@ -15,6 +15,7 @@ signin.error.credentials = E-mail ou senha incorretos.
 signin.error.network = Não foi possível acessar o Kyn VPN. Verifique sua conexão e tente de novo.
 signin.error.other = Não foi possível entrar ({detail}).
 signin.expired = Sua sessão foi encerrada. Entre de novo para conectar.
+signin.data = Para entrar, o app envia seu nome de usuário e sua senha para a Kyn VPN. Ele não tem análises nem publicidade.
 
 home.connect = Conectar
 home.disconnect = Desconectar
@@ -127,5 +128,8 @@ notification.connecting = Conectando…
 notification.connected = Conectado a {location}
 notification.reconnecting = Reconectando…
 notification.failed = Não conectado
+
+legal.privacy = Política de privacidade
+legal.terms = Termos de serviço
 
 back = Voltar
