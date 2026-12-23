@@ -233,6 +233,31 @@ mod tests {
         }
     }
 
+    /// Android's per-app language setting offers the languages the app
+    /// has, and the packaging lists the same ones.
+    #[test]
+    fn android_and_the_package_list_the_same_languages() {
+        let ours: BTreeSet<&str> = LANGUAGES.into_iter().collect();
+        let named = |text: &'static str, before: &str| -> BTreeSet<&'static str> {
+            text.split(before)
+                .skip(1)
+                .filter_map(|rest| rest.split('"').next())
+                .collect()
+        };
+        let android = named(
+            include_str!("../android/res/xml/locales_config.xml"),
+            "<locale android:name=\"",
+        );
+        assert_eq!(android, ours, "android/res/xml/locales_config.xml");
+        let manifest = include_str!("../Cargo.toml");
+        let line = manifest
+            .lines()
+            .find(|l| l.starts_with("languages = ["))
+            .expect("languages in Cargo.toml");
+        let packaged: BTreeSet<&str> = line.split('"').skip(1).step_by(2).collect();
+        assert_eq!(packaged, ours, "languages in Cargo.toml");
+    }
+
     #[test]
     fn formats_and_plurals() {
         let en = catalog_for("en");

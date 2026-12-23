@@ -10,7 +10,9 @@
       <category android:name="android.intent.category.LAUNCHER"/>
     </intent>
   </queries>
-  <application>
+  <!-- localeConfig: the app's languages, offered in the system's settings
+       (Android 13). -->
+  <application android:localeConfig="@xml/locales_config">
     <!-- Only the system may bind it. systemExempted is the foreground
          service type Android 14 has for VPN apps. -->
     <service android:name=".KynVpnService"
