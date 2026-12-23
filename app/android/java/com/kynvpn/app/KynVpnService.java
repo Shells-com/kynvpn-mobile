@@ -1,6 +1,5 @@
 package com.kynvpn.app;
 
-import android.app.Activity;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -16,9 +15,7 @@ import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
 import android.net.VpnService;
 import android.os.Build;
-import android.os.Handler;
 import android.os.LocaleList;
-import android.os.Looper;
 import android.os.ParcelFileDescriptor;
 import android.provider.Settings;
 import android.util.Log;
@@ -115,38 +112,14 @@ public final class KynVpnService extends VpnService {
     }
 
     /**
-     * Ask to show notifications (Android 13 and later), unless that is
-     * allowed already: the service's notification is how the VPN is seen,
-     * and stopped, from outside the app. Android stops showing the question
-     * by itself once it was refused twice. On the main thread.
+     * The user has just allowed notifications: one posted before that stays
+     * hidden, so the running service posts its own again.
      */
-    static void askNotifications(Activity activity) {
-        final String permission = "android.permission.POST_NOTIFICATIONS";
-        if (Build.VERSION.SDK_INT < 33
-                || activity.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) {
-            return;
+    static void notificationsAllowed() {
+        KynVpnService service = instance;
+        if (service != null) {
+            service.repost();
         }
-        activity.requestPermissions(new String[] {permission}, 1);
-        // A NativeActivity doesn't pass the answer on, and a notification
-        // posted before it was allowed stays hidden: look for the answer
-        // for a couple of minutes, and show the notification when it is yes.
-        final Context context = activity.getApplicationContext();
-        final Handler handler = new Handler(Looper.getMainLooper());
-        handler.postDelayed(new Runnable() {
-            private int tries = 120;
-
-            @Override
-            public void run() {
-                if (context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) {
-                    KynVpnService service = instance;
-                    if (service != null) {
-                        service.repost();
-                    }
-                } else if (--tries > 0) {
-                    handler.postDelayed(this, 1000);
-                }
-            }
-        }, 1000);
     }
 
     /** The system's VPN settings: always-on, and blocking without VPN. */

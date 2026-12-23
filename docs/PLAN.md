@@ -108,10 +108,8 @@ handshake test, Stipple app with a preview controller. Builds for
       VPN") is the system's; the settings screen links to it.
 - [x] Per-app split tunnelling (`addDisallowedApplication`).
 - [ ] Quick Settings tile (`TileService`).
-- [ ] A physical device; Android 7 to 11 (before Android 12 Stipple learns
-      the `JavaVM` only from its own entry points, so `nativeInit` enters
-      through one; a `platform::android::set_java_vm` upstream would be
-      cleaner).
+- [ ] A physical device; Android 7 to 11 (a process started for the
+      service alone gives Stipple the `JavaVM` from `JNI_OnLoad`).
 
 ### M3: iOS (written; builds and packages; not yet run on a device)
 Network Extensions don't run in the simulator, so the tunnel itself has
@@ -160,13 +158,13 @@ is found).
 
 ## Upstream
 
-What the scaffold was waiting for has shipped: Stipple 0.0.10 (stipple#67
-to #72, tracked in
-[stipple#73](https://github.com/KarpelesLab/stipple/issues/73)) and pktkit
-0.1.14 (pktkit-rs#12 to #14). Found since, and worked around here:
+Nothing is waited for. What the scaffold needed shipped in Stipple 0.0.10
+(stipple#67 to #72) and pktkit 0.1.14 (pktkit-rs#12 to #14); what was
+found while building the app shipped in Stipple 0.0.11, and the workarounds
+for it are gone:
 
-| Ticket | What | Workaround |
+| Ticket | What | Now |
 |---|---|---|
-| [stipple#103](https://github.com/KarpelesLab/stipple/issues/103) | Android 13+: `permission::request(Notifications)` never asks | `KynVpnService.askNotifications` asks through the activity and polls for the answer |
-| [stipple#104](https://github.com/KarpelesLab/stipple/issues/104) | A service-only process has no `JavaVM` in Stipple before Android 12 | `nativeInit` enters through Stipple's `Files_onCreate` (see M2) |
-| [stipple#105](https://github.com/KarpelesLab/stipple/issues/105) | A simulator build with a restricted entitlement doesn't launch | Sign again with the app group only (see the README) |
+| [stipple#103](https://github.com/KarpelesLab/stipple/issues/103) | Android 13+: `permission::request(Notifications)` never asked | The app asks through it |
+| [stipple#104](https://github.com/KarpelesLab/stipple/issues/104) | A service-only process had no `JavaVM` in Stipple before Android 12 | `JNI_OnLoad` calls `platform::android::set_java_vm` |
+| [stipple#105](https://github.com/KarpelesLab/stipple/issues/105) | A simulator build with a restricted entitlement didn't launch | Launches as packaged |

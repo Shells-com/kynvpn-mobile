@@ -87,15 +87,10 @@ STIPPLE_IOS_PROVISIONING_PROFILE_TUNNEL=tunnel.mobileprovision \
     cargo stipple ios
 ```
 
-The simulator runs the app but not the tunnel. With Stipple 0.0.10 a
-simulator build doesn't launch as packaged (the Network Extension
-entitlement in an ad hoc signature is refused); sign it again with the app
-group alone:
+The simulator runs the app but not the tunnel:
 
 ```sh
 cargo stipple ios --simulator --features test-token
-codesign -f -s - --entitlements groups.plist "…/Kyn VPN.app/PlugIns/Tunnel.appex"
-codesign -f -s - --entitlements groups.plist "…/Kyn VPN.app"     # groups.plist: only com.apple.security.application-groups
 SIMCTL_CHILD_KYNVPN_TEST=signin,connect xcrun simctl launch booted com.kynvpn.app
 SIMCTL_CHILD_KYNVPN_TUNNEL_SELFTEST=1 xcrun simctl spawn booted "…/Tunnel.appex/tunnel"
 ```

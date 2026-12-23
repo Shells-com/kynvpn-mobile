@@ -5,6 +5,7 @@ use crate::android as jni;
 use kynvpn_core::{VpnError, VpnState, VpnStatus};
 use std::sync::atomic::{AtomicBool, Ordering};
 use stipple::platform::android as java;
+use stipple::platform::permission::{self, Permission, PermissionStatus};
 
 pub struct AndroidVpn;
 
@@ -22,11 +23,15 @@ fn start() {
     // The service's notification is how the user sees (and stops) the VPN
     // from outside the app, and Android 13 shows none unless asked. Once a
     // run, after the VPN's own question so the two don't come at once.
-    // (Not Stipple's permission::request: Android reports notifications as
-    // off until they are allowed, which it takes for a refusal and so
-    // never asks.)
-    if !ASKED_NOTIFICATIONS.swap(true, Ordering::Relaxed) {
-        jni::ask_notifications();
+    // Android stops asking by itself once it was refused twice.
+    if !ASKED_NOTIFICATIONS.swap(true, Ordering::Relaxed)
+        && permission::status(Permission::Notifications) == PermissionStatus::NotDetermined
+    {
+        permission::request(Permission::Notifications, |answer| {
+            if answer.is_granted() {
+                jni::notifications_allowed();
+            }
+        });
     }
     if !jni::start_service() {
         failed(VpnError::Interface(

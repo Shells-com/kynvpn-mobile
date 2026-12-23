@@ -437,29 +437,12 @@ pub fn stop_service() -> bool {
     call_static_with_context(c"stop", false).is_some()
 }
 
-/// Ask the user to allow notifications, if they aren't. The answer isn't
-/// waited for: the VPN works either way.
-pub fn ask_notifications() {
-    // An Activity's own methods are for the main thread.
-    stipple::platform::android::run_on_ui_thread(|| {
-        // A global reference of ours to delete.
-        let Some(activity) = stipple::platform::android::activity() else {
-            return;
-        };
-        with_env(|env| {
-            let asked = service_class(env).and_then(|class| {
-                env.static_void(
-                    class,
-                    c"askNotifications",
-                    c"(Landroid/app/Activity;)V",
-                    &[jvalue {
-                        l: activity as jobject,
-                    }],
-                )
-            });
-            env.delete_global(Global(activity as jobject));
-            asked
-        });
+/// Notifications were just allowed: have the running service show its own
+/// again (one posted before that stays hidden).
+pub fn notifications_allowed() {
+    with_env(|env| {
+        let class = service_class(env)?;
+        env.static_void(class, c"notificationsAllowed", c"()V", &[])
     });
 }
 
@@ -632,16 +615,15 @@ fn guarded(what: &str, f: impl FnOnce()) {
     }
 }
 
-unsafe extern "C" {
-    /// Stipple's `Files` provider's `onCreate`: it does nothing but note the
-    /// `JavaVM` its `JNIEnv` belongs to.
-    fn Java_org_stipple_android_Files_onCreate(env: *mut c_void, this: *mut c_void) -> u8;
-}
-
 /// Called by the VM when `KynVpnService` loads this library.
 #[unsafe(no_mangle)]
 pub unsafe extern "system" fn JNI_OnLoad(vm: *mut JavaVM, _reserved: *mut c_void) -> jint {
     VM.store(vm, Ordering::Release);
+    // A process started for the service alone (always-on VPN at boot) has
+    // run none of Stipple's entry points, and before Android 12 Stipple
+    // can't find the VM by itself: its secure store, where the account
+    // token is, needs it.
+    unsafe { stipple::platform::android::set_java_vm(vm.cast()) };
     JNI_VERSION_1_6
 }
 
@@ -661,12 +643,6 @@ pub unsafe extern "system" fn Java_com_kynvpn_app_KynVpnService_nativeInit(
             if jni!(e, GetJavaVM, &mut vm) == JNI_OK && !vm.is_null() {
                 VM.store(vm, Ordering::Release);
             }
-            // Stipple learns the JavaVM from its own entry points, and
-            // before Android 12 has no other way to find it. In a process
-            // started for this service none of them has run, and its secure
-            // store (where the account token is) would have no VM to work
-            // with: enter through the one that does nothing else.
-            Java_org_stipple_android_Files_onCreate(env.cast(), std::ptr::null_mut());
         }
         let dir = e.text(files_dir);
         let tags: Vec<String> = e
