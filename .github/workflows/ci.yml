@@ -71,7 +71,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: WireGuard's tools and module
         run: |
-          sudo apt-get update -o Dir::Etc::sourceparts=/dev/null
+          sudo apt-get update
           sudo apt-get install -y --no-install-recommends wireguard-tools iproute2 iputils-ping
           sudo modprobe wireguard
       - name: Build the test

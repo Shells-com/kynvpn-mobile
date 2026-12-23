@@ -1,0 +1,129 @@
+# Kyn VPN, in het Nederlands.
+app.name = Kyn VPN
+
+signin.title = Inloggen
+signin.intro = Log in met je Kyn VPN-account.
+signin.username = E-mailadres of gebruikersnaam
+signin.password = Wachtwoord
+signin.submit = Inloggen
+signin.working = Inloggen…
+signin.forgot = Wachtwoord vergeten?
+signin.create = Account aanmaken
+signin.import = In plaats daarvan een WireGuard-bestand gebruiken
+signin.error.empty = Vul je e-mailadres en je wachtwoord in.
+signin.error.credentials = Het e-mailadres of wachtwoord klopt niet.
+signin.error.network = Kyn VPN is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.
+signin.error.other = Inloggen mislukt ({detail}).
+signin.expired = Je bent uitgelogd. Log opnieuw in om verbinding te maken.
+
+home.connect = Verbinden
+home.disconnect = Verbinding verbreken
+home.cancel = Annuleren
+home.location = Locatie
+home.automatic = Automatisch
+home.settings = Instellingen
+home.offline = Geen internetverbinding
+home.duration = Verbindingsduur: {time}
+home.traffic = {down} ontvangen · {up} verzonden
+home.inactive = Je abonnement is niet actief.
+home.renew = Verlengen
+
+status.disconnected = Niet verbonden
+status.connecting = Verbinden…
+status.connecting.to = Verbinden met {location}…
+status.connected = Verbonden
+status.connected.to = Verbonden met {location}
+status.reconnecting = Opnieuw verbinden…
+status.failed = Verbinden mislukt
+
+error.signed_out = Je moet opnieuw inloggen.
+error.no_config = Er is nog niets om verbinding mee te maken.
+error.bad_config = Het WireGuard-bestand kan niet worden gebruikt: {detail}
+error.no_servers = Deze locatie heeft op dit moment geen server beschikbaar.
+error.permission = Kyn VPN heeft je toestemming nodig om de VPN in te stellen.
+error.network = De server is niet bereikbaar. Kyn VPN blijft het proberen.
+error.network.final = De server is niet bereikbaar.
+error.interface = Het systeem liet de VPN niet starten: {detail}
+
+locations.title = Locaties
+locations.automatic = Automatisch
+locations.automatic.hint = De snelste locatie voor jou
+locations.favourites = Favorieten
+locations.all = Alle locaties
+locations.ms = {ms} ms
+locations.offline = Niet beschikbaar
+locations.empty = De lijst met locaties kon niet worden geladen.
+locations.retry = Opnieuw proberen
+locations.favourite.add = {name} toevoegen aan favorieten
+locations.favourite.remove = {name} verwijderen uit favorieten
+locations.refresh = Vernieuwen
+
+settings.title = Instellingen
+settings.account = Account
+settings.account.signin = Inloggen bij Kyn VPN
+settings.connection = Verbinding
+settings.lan = Toegang tot apparaten in het lokale netwerk toestaan
+settings.lan.hint = Printers, casten en andere apparaten op je wifi blijven bereikbaar terwijl de VPN aanstaat.
+settings.dns = Aangepaste DNS-servers
+settings.dns.placeholder = Bijvoorbeeld 9.9.9.9, 1.1.1.1
+settings.dns.hint = Laat leeg om de DNS van Kyn VPN te gebruiken.
+settings.dns.apply = Toepassen
+settings.dns.error = Vul IP-adressen in, gescheiden door komma's.
+settings.dns.saved = DNS-servers opgeslagen
+settings.killswitch = Kill switch
+settings.killswitch.ios = Al het verkeer blokkeren zolang de VPN niet verbonden is
+settings.killswitch.android = Android kan Kyn VPN altijd aan laten staan en verbindingen zonder VPN blokkeren. Open de VPN-instellingen van het systeem, tik op het tandwiel naast Kyn VPN en zet ‘Always-on VPN’ en ‘Verbindingen zonder VPN blokkeren’ aan.
+settings.killswitch.open = VPN-instellingen openen
+settings.ondemand = Automatisch verbinden
+settings.ondemand.hint = Opnieuw verbinden zodra het apparaat een netwerk heeft.
+settings.split = Apps die de VPN omzeilen
+settings.split.none = Geen
+settings.split.count.one = {count} app
+settings.split.count.other = {count} apps
+settings.wireguard = WireGuard-bestand
+settings.wireguard.hint = Maak verbinding met je eigen server via een WireGuard-configuratiebestand.
+settings.wireguard.import = Bestand importeren…
+settings.wireguard.paste = Configuratie plakken
+settings.wireguard.current = Geïmporteerd: {name}
+settings.wireguard.remove = Verwijderen
+settings.mode = Verbinden met
+settings.mode.account = Kyn VPN
+settings.mode.imported = WireGuard-bestand
+settings.about = Over
+settings.version = Versie {version}
+settings.reconnect = Opnieuw verbinden met de nieuwe instellingen
+
+account.title = Account
+account.plan = Abonnement
+account.expires = Wordt verlengd of verloopt
+account.days.one = Nog {count} dag
+account.days.other = Nog {count} dagen
+account.expired = Verlopen
+account.manage = Je account beheren
+account.signout = Uitloggen
+account.unknown = —
+
+split.title = Apps die de VPN omzeilen
+split.hint = Verkeer van de apps die je aanvinkt gaat buiten de VPN om.
+split.loading = Apps laden…
+split.empty = Geen apps gevonden.
+
+import.title = WireGuard-bestand
+import.hint = Plak de inhoud van een WireGuard-configuratiebestand (met een sectie [Interface] en een sectie [Peer]).
+import.placeholder = [Interface]…
+import.submit = Importeren
+import.file = Bestand kiezen…
+import.done = WireGuard-configuratie geïmporteerd
+import.removed = WireGuard-configuratie verwijderd
+import.error = Deze configuratie kan Kyn VPN niet gebruiken: {detail}
+import.error.read = Het bestand kon niet worden gelezen.
+import.name = WireGuard
+
+notification.channel = VPN-status
+notification.disconnect = Verbinding verbreken
+notification.connecting = Verbinden…
+notification.connected = Verbonden met {location}
+notification.reconnecting = Opnieuw verbinden…
+notification.failed = Niet verbonden
+
+back = Terug

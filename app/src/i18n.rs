@@ -8,22 +8,56 @@ use std::sync::{Arc, RwLock};
 use stipple::locale::{Catalog, negotiate};
 use stipple::platform;
 
-/// The languages there is a catalog for. The first is the fallback.
-pub const LANGUAGES: [&str; 3] = ["en", "fr", "ja"];
+/// The catalogs: the desktop client's languages. The first is the fallback.
+const CATALOGS: [(&str, &str); 16] = [
+    ("en", include_str!("../i18n/en.txt")),
+    ("da", include_str!("../i18n/da.txt")),
+    ("de", include_str!("../i18n/de.txt")),
+    ("es", include_str!("../i18n/es.txt")),
+    ("fr", include_str!("../i18n/fr.txt")),
+    ("it", include_str!("../i18n/it.txt")),
+    ("ja", include_str!("../i18n/ja.txt")),
+    ("ko", include_str!("../i18n/ko.txt")),
+    ("nb", include_str!("../i18n/nb.txt")),
+    ("nl", include_str!("../i18n/nl.txt")),
+    ("pl", include_str!("../i18n/pl.txt")),
+    ("pt", include_str!("../i18n/pt.txt")),
+    ("ru", include_str!("../i18n/ru.txt")),
+    ("tr", include_str!("../i18n/tr.txt")),
+    ("zh-Hans", include_str!("../i18n/zh-Hans.txt")),
+    ("zh-Hant", include_str!("../i18n/zh-Hant.txt")),
+];
 
-const EN: &str = include_str!("../i18n/en.txt");
-const FR: &str = include_str!("../i18n/fr.txt");
-const JA: &str = include_str!("../i18n/ja.txt");
+/// Translated, and waiting for Stipple to draw them: it has no font to
+/// fall back to for Arabic or Thai on a phone (stipple#110). Checked with
+/// the others by the tests, so they are ready when it does.
+#[cfg(test)]
+const WAITING: [(&str, &str); 2] = [
+    ("ar", include_str!("../i18n/ar.txt")),
+    ("th", include_str!("../i18n/th.txt")),
+];
+
+/// The languages there is a catalog for. The first is the fallback.
+pub const LANGUAGES: [&str; CATALOGS.len()] = {
+    let mut tags = [""; CATALOGS.len()];
+    let mut i = 0;
+    while i < tags.len() {
+        tags[i] = CATALOGS[i].0;
+        i += 1;
+    }
+    tags
+};
+
+const EN: &str = CATALOGS[0].1;
 
 /// The catalog in use, and the language it is in.
 static CATALOG: RwLock<Option<Arc<(String, Catalog)>>> = RwLock::new(None);
 
 fn source(language: &str) -> &'static str {
-    match language {
-        "fr" => FR,
-        "ja" => JA,
-        _ => EN,
-    }
+    CATALOGS
+        .iter()
+        .find(|(tag, _)| *tag == language)
+        .map_or(EN, |(_, text)| text)
 }
 
 /// The catalog for `language`, falling back to English key by key.
@@ -88,6 +122,11 @@ mod tests {
     use super::*;
     use std::collections::BTreeSet;
 
+    /// Every catalog in the repository, offered or not.
+    fn all() -> Vec<(&'static str, &'static str)> {
+        CATALOGS.iter().chain(WAITING.iter()).copied().collect()
+    }
+
     fn keys(text: &str) -> BTreeSet<String> {
         text.lines()
             .map(str::trim)
@@ -110,37 +149,72 @@ mod tests {
         out
     }
 
+    /// A plural key without its category (`account.days.one` is
+    /// `account.days`), or the key itself.
+    fn stem(key: &str) -> &str {
+        const CATEGORIES: [&str; 6] = [".zero", ".one", ".two", ".few", ".many", ".other"];
+        CATEGORIES
+            .iter()
+            .find_map(|c| key.strip_suffix(c))
+            .unwrap_or(key)
+    }
+
     #[test]
     fn every_catalog_parses_and_has_the_english_keys() {
         let english = keys(EN);
         assert!(english.len() > 100);
-        for lang in LANGUAGES {
-            Catalog::parse(lang, source(lang)).unwrap_or_else(|e| panic!("{lang}: {e:?}"));
-            let theirs = keys(source(lang));
-            let extra: Vec<_> = theirs.difference(&english).collect();
-            assert!(
-                extra.is_empty(),
-                "{lang} has keys English doesn't: {extra:?}"
-            );
+        let stems = |keys: &BTreeSet<String>| -> BTreeSet<String> {
+            keys.iter().map(|k| stem(k).to_string()).collect()
+        };
+        assert_eq!(all().len(), 18, "the desktop client's languages");
+        for (lang, text) in all() {
+            Catalog::parse(lang, text).unwrap_or_else(|e| panic!("{lang}: {e:?}"));
+            let theirs = keys(text);
             // Plural categories differ by language (Japanese has only
-            // "other"); every other key must be translated.
-            let missing: Vec<_> = english
-                .difference(&theirs)
-                .filter(|k| !k.ends_with(".one"))
-                .collect();
-            assert!(missing.is_empty(), "{lang} lacks {missing:?}");
+            // "other", Arabic all six); apart from those the keys are the
+            // same, and each plural has the "other" every language has.
+            assert_eq!(stems(&theirs), stems(&english), "{lang}");
+            for key in english.iter().filter(|k| k.ends_with(".other")) {
+                assert!(theirs.contains(key), "{lang} lacks {key}");
+            }
+        }
+    }
+
+    /// Each language's plural forms are the ones its rules ask for: a
+    /// category with no text would show the "other" form where it is wrong.
+    #[test]
+    fn plurals_have_their_languages_categories() {
+        for (lang, text) in all() {
+            let locale = stipple::locale::Locale::new(lang);
+            let have = keys(text);
+            for n in (0..=30).chain([100, 101, 102, 111, 1000]) {
+                let category = locale.plural(n as f64).name();
+                for plural in ["account.days", "settings.split.count"] {
+                    assert!(
+                        have.contains(&format!("{plural}.{category}")),
+                        "{lang}: {plural}.{category} (for {n})"
+                    );
+                }
+            }
         }
     }
 
     #[test]
     fn translations_keep_the_arguments() {
         let en = Catalog::parse("en", EN).unwrap();
-        for lang in &LANGUAGES[1..] {
-            let c = Catalog::parse(lang, source(lang)).unwrap();
-            for key in keys(source(lang)) {
+        for (lang, text) in &all()[1..] {
+            let c = Catalog::parse(lang, text).unwrap();
+            for key in keys(text) {
+                // English has no "few" or "many": every form of a plural
+                // takes what its "other" does.
+                let english = if en.contains(&key) {
+                    key.clone()
+                } else {
+                    format!("{}.other", stem(&key))
+                };
                 assert_eq!(
                     placeholders(&c.text(&key)),
-                    placeholders(&en.text(&key)),
+                    placeholders(&en.text(&english)),
                     "{lang}: {key}"
                 );
             }

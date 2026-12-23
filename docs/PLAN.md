@@ -157,7 +157,10 @@ is found).
 - [x] The brand's icon, redrawn as vectors from the desktop client's
       (`app/icons`; one colour for Android's themed icons, the status bar
       and the tile).
-- [ ] The desktop client's other languages.
+- [x] The desktop client's languages: 16 offered; Arabic and Thai are
+      translated and wait for fonts (stipple#110). `tests/languages.rs`
+      walks the app in each and checks that nothing runs off the screen
+      or over other text.
 - [ ] Store listings, signing keys, CI for both platforms.
 
 ## Upstream
@@ -172,3 +175,12 @@ for it are gone:
 | [stipple#103](https://github.com/KarpelesLab/stipple/issues/103) | Android 13+: `permission::request(Notifications)` never asked | The app asks through it |
 | [stipple#104](https://github.com/KarpelesLab/stipple/issues/104) | A service-only process had no `JavaVM` in Stipple before Android 12 | `JNI_OnLoad` calls `platform::android::set_java_vm` |
 | [stipple#105](https://github.com/KarpelesLab/stipple/issues/105) | A simulator build with a restricted entitlement didn't launch | Launches as packaged |
+
+Found with the other languages, open, and worked around where that is
+possible:
+
+| Ticket | What | Meanwhile |
+|---|---|---|
+| [stipple#108](https://github.com/KarpelesLab/stipple/issues/108) | Full-width punctuation in Japanese and Chinese has no width, and what follows is drawn over it | `ui/text.rs` gives each mark its square back in text it lays out; labels and placeholders avoid such marks mid-line |
+| [stipple#109](https://github.com/KarpelesLab/stipple/issues/109) | Text wraps at spaces only: not in Japanese, Chinese or Thai | `ui/text.rs` lays such text out as a wrapping row of the pieces a line may break between (Thai from a word list, `i18n/th.words`) |
+| [stipple#110](https://github.com/KarpelesLab/stipple/issues/110) | No font for Arabic or Thai on Android: empty boxes | The two languages are left out of the list (`i18n.rs`, `Cargo.toml`) |

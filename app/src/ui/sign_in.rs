@@ -1,6 +1,6 @@
 //! Signing in to the account.
 
-use super::{muted, problem};
+use super::{label, muted, problem, text_button};
 use crate::i18n::t;
 use crate::model::State;
 use stipple::prelude::*;
@@ -65,26 +65,27 @@ pub fn view(state: &State, cx: &mut Cx<State>) -> Element {
         );
     }
     form.push(
-        Button::new(t("signin.import"))
-            .variant(Variant::Ghost)
-            .view(cx)
-            .on_tap(cx, |s: &mut State| {
-                if s.has_import {
-                    // One was imported before: go back to using it.
-                    s.settings.mode = kynvpn_core::Mode::Imported;
-                    let _ = s.svc.store.save_settings(&s.settings);
-                } else {
-                    s.import_instead = true;
-                }
-            }),
+        text_button(cx, t("signin.import")).on_tap(cx, |s: &mut State| {
+            if s.has_import {
+                // One was imported before: go back to using it.
+                s.settings.mode = kynvpn_core::Mode::Imported;
+                let _ = s.svc.store.save_settings(&s.settings);
+            } else {
+                s.import_instead = true;
+            }
+        }),
     );
 
+    // As wide as a phone, in the middle of anything wider. A width and not
+    // a limit: a centred column is otherwise as wide as its content, which
+    // differs by language.
+    let width = cx.window_size().width.min(460.0 + 2.0 * theme.spacing.xl);
     scroll(cx)
         .child(
             column(form)
                 .gap(theme.spacing.md)
                 .padding(Insets::uniform(theme.spacing.xl))
-                .max_width(460.0)
+                .width(width)
                 .align_self(Align::Center),
         )
         .grow(1.0)
@@ -92,10 +93,7 @@ pub fn view(state: &State, cx: &mut Cx<State>) -> Element {
 
 /// A text button that opens a page in the browser.
 fn link(cx: &mut Cx<State>, text: String, url: &'static str) -> Element {
-    Button::new(text)
-        .variant(Variant::Ghost)
-        .view(cx)
-        .on_tap(cx, move |_: &mut State| {
-            let _ = stipple::platform::open_url(url);
-        })
+    text_button(cx, text).on_tap(cx, move |_: &mut State| {
+        let _ = stipple::platform::open_url(url);
+    })
 }

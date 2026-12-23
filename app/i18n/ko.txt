@@ -1,0 +1,127 @@
+# Kyn VPN, 한국어.
+app.name = Kyn VPN
+
+signin.title = 로그인
+signin.intro = Kyn VPN 계정으로 로그인하세요.
+signin.username = 이메일 또는 사용자 이름
+signin.password = 비밀번호
+signin.submit = 로그인
+signin.working = 로그인 중…
+signin.forgot = 비밀번호를 잊으셨나요?
+signin.create = 계정 만들기
+signin.import = WireGuard 파일 사용
+signin.error.empty = 이메일과 비밀번호를 입력하세요.
+signin.error.credentials = 이메일 또는 비밀번호가 올바르지 않습니다.
+signin.error.network = Kyn VPN에 연결할 수 없습니다. 네트워크 연결을 확인한 후 다시 시도하세요.
+signin.error.other = 로그인하지 못했습니다({detail}).
+signin.expired = 로그아웃되었습니다. 연결하려면 다시 로그인하세요.
+
+home.connect = 연결
+home.disconnect = 연결 해제
+home.cancel = 취소
+home.location = 위치
+home.automatic = 자동
+home.settings = 설정
+home.offline = 인터넷에 연결되어 있지 않음
+home.duration = 연결 시간 {time}
+home.traffic = 수신 {down} · 전송 {up}
+home.inactive = 구독이 활성 상태가 아닙니다.
+home.renew = 갱신
+
+status.disconnected = 연결되지 않음
+status.connecting = 연결 중…
+status.connecting.to = {location}에 연결 중…
+status.connected = 연결됨
+status.connected.to = {location}에 연결됨
+status.reconnecting = 다시 연결 중…
+status.failed = 연결할 수 없음
+
+error.signed_out = 다시 로그인해야 합니다.
+error.no_config = 아직 연결에 사용할 구성이 없습니다.
+error.bad_config = WireGuard 파일을 사용할 수 없습니다. {detail}
+error.no_servers = 현재 이 위치에 사용 가능한 서버가 없습니다.
+error.permission = VPN을 설정하려면 Kyn VPN에 권한을 허용해야 합니다.
+error.network = 서버에 연결할 수 없습니다. Kyn VPN이 계속 다시 시도합니다.
+error.network.final = 서버에 연결할 수 없습니다.
+error.interface = 시스템에서 VPN 시작을 허용하지 않았습니다. {detail}
+
+locations.title = 위치
+locations.automatic = 자동
+locations.automatic.hint = 가장 빠른 위치를 선택합니다
+locations.favourites = 즐겨찾기
+locations.all = 모든 위치
+locations.ms = {ms}ms
+locations.offline = 사용할 수 없음
+locations.empty = 위치 목록을 불러올 수 없습니다.
+locations.retry = 다시 시도
+locations.favourite.add = 즐겨찾기에 {name} 추가
+locations.favourite.remove = 즐겨찾기에서 {name} 삭제
+locations.refresh = 새로고침
+
+settings.title = 설정
+settings.account = 계정
+settings.account.signin = Kyn VPN에 로그인
+settings.connection = 연결
+settings.lan = 로컬 네트워크의 기기에 접근 허용
+settings.lan.hint = VPN이 켜져 있어도 같은 Wi-Fi의 프린터, 전송 기기 등을 계속 사용할 수 있습니다.
+settings.dns = 사용자 지정 DNS 서버
+settings.dns.placeholder = 예: 9.9.9.9, 1.1.1.1
+settings.dns.hint = 비워 두면 Kyn VPN의 DNS를 사용합니다.
+settings.dns.apply = 적용
+settings.dns.error = IP 주소를 쉼표로 구분하여 입력하세요.
+settings.dns.saved = DNS 서버가 저장됨
+settings.killswitch = 킬 스위치
+settings.killswitch.ios = VPN에 연결되지 않은 동안 모든 트래픽 차단
+settings.killswitch.android = Android에서 Kyn VPN을 항상 켜 두고 VPN을 거치지 않는 연결을 차단할 수 있습니다. 시스템 VPN 설정을 열고 Kyn VPN 옆의 톱니바퀴를 탭한 다음 ‘연결 유지 VPN’과 ‘VPN 없는 연결 차단’을 켜세요.
+settings.killswitch.open = VPN 설정 열기
+settings.ondemand = 자동 연결
+settings.ondemand.hint = 기기가 네트워크에 연결되면 자동으로 다시 연결합니다.
+settings.split = VPN을 우회하는 앱
+settings.split.none = 없음
+settings.split.count.other = 앱 {count}개
+settings.wireguard = WireGuard 파일
+settings.wireguard.hint = WireGuard 구성 파일로 내 서버에 연결합니다.
+settings.wireguard.import = 파일 가져오기…
+settings.wireguard.paste = 구성 붙여넣기
+settings.wireguard.current = 가져옴: {name}
+settings.wireguard.remove = 제거
+settings.mode = 연결 방식
+settings.mode.account = Kyn VPN
+settings.mode.imported = WireGuard 파일
+settings.about = 정보
+settings.version = 버전 {version}
+settings.reconnect = 새 설정으로 다시 연결하는 중
+
+account.title = 계정
+account.plan = 요금제
+account.expires = 갱신일 또는 만료일
+account.days.other = {count}일 남음
+account.expired = 만료됨
+account.manage = 계정 관리
+account.signout = 로그아웃
+account.unknown = —
+
+split.title = VPN을 우회하는 앱
+split.hint = 선택한 앱의 트래픽은 VPN을 거치지 않습니다.
+split.loading = 앱 불러오는 중…
+split.empty = 앱을 찾을 수 없습니다.
+
+import.title = WireGuard 파일
+import.hint = WireGuard 구성 파일의 내용을 붙여넣으세요([Interface] 섹션과 [Peer] 섹션이 있는 파일).
+import.placeholder = [Interface]…
+import.submit = 가져오기
+import.file = 파일 선택…
+import.done = WireGuard 구성을 가져왔습니다
+import.removed = WireGuard 구성을 제거했습니다
+import.error = Kyn VPN에서 사용할 수 없는 구성입니다. {detail}
+import.error.read = 파일을 읽을 수 없습니다.
+import.name = WireGuard
+
+notification.channel = VPN 상태
+notification.disconnect = 연결 해제
+notification.connecting = 연결 중…
+notification.connected = {location}에 연결됨
+notification.reconnecting = 다시 연결 중…
+notification.failed = 연결되지 않음
+
+back = 뒤로

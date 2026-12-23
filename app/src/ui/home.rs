@@ -1,7 +1,7 @@
 //! The connection screen: the switch, the status, and where to.
 
 use super::icons::{Icon, icon};
-use super::{muted, nav_row};
+use super::{label, muted, nav_row, title};
 use crate::i18n::{t, tf};
 use crate::model::{Page, State, bytes_text, duration_text, error_text, status_title};
 use kynvpn_core::store::Mode;
@@ -40,11 +40,7 @@ pub fn view(state: &State, cx: &mut Cx<State>) -> Element {
     }
     body.push(spacer());
     body.push(power_button(cx, status).align_self(Align::Center));
-    body.push(
-        heading(cx, status_title(status))
-            .align_self(Align::Center)
-            .wrap(),
-    );
+    body.push(title(cx, status_title(status)));
     body.push(detail(cx, state).align_self(Align::Center));
     body.push(spacer());
 
@@ -153,8 +149,7 @@ fn detail(cx: &mut Cx<State>, state: &State) -> Element {
             theme.palette.text_muted
         };
         let text = error_text(e, status.state);
-        return Element::text(text.clone(), theme.typography.body, color)
-            .wrap()
+        return super::text::flowing(text.clone(), theme.typography.body, color, Align::Center)
             .role(Role::Alert)
             .a11y_label(text);
     }

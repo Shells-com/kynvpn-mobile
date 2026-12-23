@@ -5,6 +5,7 @@ pub mod icons;
 mod locations;
 mod settings;
 mod sign_in;
+mod text;
 
 use crate::i18n::t;
 use crate::model::{Page, State};
@@ -40,7 +41,50 @@ pub fn view(state: &State, cx: &mut Cx<State>) -> Element {
 /// Smaller, quieter text under or beside something.
 fn muted(cx: &Cx<State>, text: impl Into<String>) -> Element {
     let theme = cx.theme();
-    Element::text(text, theme.typography.caption, theme.palette.text_muted).wrap()
+    text::flowing(
+        text,
+        theme.typography.caption,
+        theme.palette.text_muted,
+        Align::Start,
+    )
+}
+
+/// Text of the usual size, on as many lines as it takes (Stipple's own
+/// `label` is one line, however long).
+fn label(cx: &Cx<State>, text: impl Into<String>) -> Element {
+    let theme = cx.theme();
+    text::flowing(
+        text,
+        theme.typography.body,
+        theme.palette.text,
+        Align::Start,
+    )
+}
+
+/// A title, centred, on as many lines as it takes.
+fn title(cx: &Cx<State>, text: impl Into<String>) -> Element {
+    let theme = cx.theme();
+    text::flowing(
+        text,
+        theme.typography.heading,
+        theme.palette.text,
+        Align::Center,
+    )
+}
+
+/// A button that is only its text, in the accent colour, which wraps.
+fn text_button(cx: &Cx<State>, text: impl Into<String>) -> Element {
+    let theme = cx.theme();
+    let text = text.into();
+    Button::from_content(text::flowing(
+        text.clone(),
+        theme.typography.body,
+        theme.palette.primary,
+        Align::Center,
+    ))
+    .variant(Variant::Ghost)
+    .view(cx)
+    .a11y_label(text)
 }
 
 /// Something that went wrong, in the danger colour, announced by screen
@@ -48,10 +92,30 @@ fn muted(cx: &Cx<State>, text: impl Into<String>) -> Element {
 fn problem(cx: &Cx<State>, text: impl Into<String>) -> Element {
     let theme = cx.theme();
     let text = text.into();
-    Element::text(text.clone(), theme.typography.body, theme.palette.danger)
-        .wrap()
-        .role(Role::Alert)
-        .a11y_label(text)
+    text::flowing(
+        text.clone(),
+        theme.typography.body,
+        theme.palette.danger,
+        Align::Start,
+    )
+    .role(Role::Alert)
+    .a11y_label(text)
+}
+
+/// `main` taking the width that `trailing` (a switch, a chevron, buttons)
+/// leaves, the lot centred on one line.
+///
+/// A grid and not a row: its columns are sized before its rows, so text
+/// that wraps here gets the height of its lines. (In a row inside these
+/// cards, a title that wrapped was drawn over the line under it.)
+fn beside(main: Element, trailing: Vec<Element>, gap: f64) -> Element {
+    let mut columns = vec![Track::fr(1.0)];
+    columns.extend(trailing.iter().map(|_| Track::Auto));
+    let mut cells = vec![main];
+    cells.extend(trailing);
+    Element::grid(columns, cells)
+        .gap(gap)
+        .align(Align::Stretch, Align::Center)
 }
 
 /// A section's title in a settings list.
@@ -107,12 +171,15 @@ fn nav_row(
     if let Some(v) = value {
         text.push(muted(cx, v));
     }
-    row(vec![
-        column(text).gap(2.0).grow(1.0),
-        icons::icon(icons::Icon::Chevron, theme.palette.text_muted, 18.0),
-    ])
-    .gap(theme.spacing.md)
-    .align(Align::Start, Align::Center)
+    beside(
+        column(text).gap(2.0),
+        vec![icons::icon(
+            icons::Icon::Chevron,
+            theme.palette.text_muted,
+            18.0,
+        )],
+        theme.spacing.md,
+    )
     .padding(Insets::symmetric(theme.spacing.md, theme.spacing.md))
     .fill(theme.palette.surface)
     .border(theme.palette.border, 1.0)

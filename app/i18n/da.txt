@@ -1,0 +1,129 @@
+# Kyn VPN, på dansk.
+app.name = Kyn VPN
+
+signin.title = Log ind
+signin.intro = Log ind med din Kyn VPN-konto.
+signin.username = E-mail eller brugernavn
+signin.password = Adgangskode
+signin.submit = Log ind
+signin.working = Logger ind…
+signin.forgot = Har du glemt din adgangskode?
+signin.create = Opret en konto
+signin.import = Brug en WireGuard-fil i stedet
+signin.error.empty = Indtast din e-mail og din adgangskode.
+signin.error.credentials = E-mailen eller adgangskoden er forkert.
+signin.error.network = Der er ingen forbindelse til Kyn VPN. Tjek din forbindelse, og prøv igen.
+signin.error.other = Login mislykkedes ({detail}).
+signin.expired = Du er blevet logget ud. Log ind igen for at oprette forbindelse.
+
+home.connect = Forbind
+home.disconnect = Afbryd
+home.cancel = Annuller
+home.location = Placering
+home.automatic = Automatisk
+home.settings = Indstillinger
+home.offline = Ingen internetforbindelse
+home.duration = Forbundet i {time}
+home.traffic = {down} modtaget · {up} sendt
+home.inactive = Dit abonnement er ikke aktivt.
+home.renew = Forny
+
+status.disconnected = Ikke forbundet
+status.connecting = Opretter forbindelse…
+status.connecting.to = Opretter forbindelse til {location}…
+status.connected = Forbundet
+status.connected.to = Forbundet til {location}
+status.reconnecting = Genopretter forbindelse…
+status.failed = Kunne ikke oprette forbindelse
+
+error.signed_out = Du skal logge ind igen.
+error.no_config = Der er endnu ikke noget at oprette forbindelse med.
+error.bad_config = WireGuard-filen kan ikke bruges: {detail}
+error.no_servers = Denne placering har ingen ledig server lige nu.
+error.permission = Kyn VPN skal have din tilladelse til at konfigurere VPN.
+error.network = Der er ingen forbindelse til serveren. Kyn VPN bliver ved med at prøve.
+error.network.final = Der er ingen forbindelse til serveren.
+error.interface = Systemet lod ikke VPN-forbindelsen starte: {detail}
+
+locations.title = Placeringer
+locations.automatic = Automatisk
+locations.automatic.hint = Den hurtigste placering for dig
+locations.favourites = Favoritter
+locations.all = Alle placeringer
+locations.ms = {ms} ms
+locations.offline = Ikke tilgængelig
+locations.empty = Listen over placeringer kunne ikke indlæses.
+locations.retry = Prøv igen
+locations.favourite.add = Føj {name} til favoritter
+locations.favourite.remove = Fjern {name} fra favoritter
+locations.refresh = Opdater
+
+settings.title = Indstillinger
+settings.account = Konto
+settings.account.signin = Log ind på Kyn VPN
+settings.connection = Forbindelse
+settings.lan = Tillad adgang til enheder på det lokale netværk
+settings.lan.hint = Printere, casting og andre enheder på dit Wi-Fi kan stadig nås, mens VPN er slået til.
+settings.dns = Brugerdefinerede DNS-servere
+settings.dns.placeholder = For eksempel 9.9.9.9, 1.1.1.1
+settings.dns.hint = Lad feltet stå tomt for at bruge Kyn VPN's egen DNS.
+settings.dns.apply = Anvend
+settings.dns.error = Indtast IP-adresser adskilt af kommaer.
+settings.dns.saved = DNS-servere gemt
+settings.killswitch = Kill switch
+settings.killswitch.ios = Bloker al trafik, når VPN ikke er forbundet
+settings.killswitch.android = Android kan holde Kyn VPN slået til hele tiden og blokere forbindelser uden den. Åbn systemets VPN-indstillinger, tryk på tandhjulet ud for Kyn VPN, og slå »Konstant VPN« og »Bloker forbindelser uden VPN« til.
+settings.killswitch.open = Åbn VPN-indstillinger
+settings.ondemand = Opret forbindelse automatisk
+settings.ondemand.hint = Genopret forbindelsen, så snart enheden har netværk.
+settings.split = Apps, der omgår VPN
+settings.split.none = Ingen
+settings.split.count.one = {count} app
+settings.split.count.other = {count} apps
+settings.wireguard = WireGuard-fil
+settings.wireguard.hint = Opret forbindelse til din egen server med en WireGuard-konfigurationsfil.
+settings.wireguard.import = Importer en fil…
+settings.wireguard.paste = Indsæt en konfiguration
+settings.wireguard.current = Importeret: {name}
+settings.wireguard.remove = Fjern
+settings.mode = Forbind med
+settings.mode.account = Kyn VPN
+settings.mode.imported = WireGuard-fil
+settings.about = Om
+settings.version = Version {version}
+settings.reconnect = Genopretter forbindelse med de nye indstillinger
+
+account.title = Konto
+account.plan = Abonnement
+account.expires = Fornys eller udløber
+account.days.one = {count} dag tilbage
+account.days.other = {count} dage tilbage
+account.expired = Udløbet
+account.manage = Administrer din konto
+account.signout = Log ud
+account.unknown = —
+
+split.title = Apps, der omgår VPN
+split.hint = Trafik fra de apps, du markerer, går uden om VPN.
+split.loading = Indlæser apps…
+split.empty = Ingen apps fundet.
+
+import.title = WireGuard-fil
+import.hint = Indsæt indholdet af en WireGuard-konfigurationsfil (den har en [Interface]- og en [Peer]-sektion).
+import.placeholder = [Interface]…
+import.submit = Importer
+import.file = Vælg en fil…
+import.done = WireGuard-konfiguration importeret
+import.removed = WireGuard-konfiguration fjernet
+import.error = Kyn VPN kan ikke bruge denne konfiguration: {detail}
+import.error.read = Filen kunne ikke læses.
+import.name = WireGuard
+
+notification.channel = VPN-status
+notification.disconnect = Afbryd
+notification.connecting = Opretter forbindelse…
+notification.connected = Forbundet til {location}
+notification.reconnecting = Genopretter forbindelse…
+notification.failed = Ikke forbundet
+
+back = Tilbage

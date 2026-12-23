@@ -1,0 +1,127 @@
+# Kyn VPN，繁體中文（台灣）。
+app.name = Kyn VPN
+
+signin.title = 登入
+signin.intro = 使用 Kyn VPN 帳戶登入。
+signin.username = 電子郵件或使用者名稱
+signin.password = 密碼
+signin.submit = 登入
+signin.working = 正在登入…
+signin.forgot = 忘記密碼？
+signin.create = 建立帳戶
+signin.import = 改用 WireGuard 檔案
+signin.error.empty = 請輸入電子郵件和密碼。
+signin.error.credentials = 電子郵件或密碼不正確。
+signin.error.network = 無法連線到 Kyn VPN。請檢查網路連線後再試一次。
+signin.error.other = 登入失敗（{detail}）。
+signin.expired = 您已登出。請重新登入後再連線。
+
+home.connect = 連線
+home.disconnect = 中斷連線
+home.cancel = 取消
+home.location = 位置
+home.automatic = 自動
+home.settings = 設定
+home.offline = 沒有網際網路連線
+home.duration = 已連線 {time}
+home.traffic = 已接收 {down} · 已傳送 {up}
+home.inactive = 您的訂閱尚未生效。
+home.renew = 續訂
+
+status.disconnected = 未連線
+status.connecting = 正在連線…
+status.connecting.to = 正在連線到 {location}…
+status.connected = 已連線
+status.connected.to = 已連線到 {location}
+status.reconnecting = 正在重新連線…
+status.failed = 無法連線
+
+error.signed_out = 請重新登入。
+error.no_config = 目前還沒有可用來連線的設定。
+error.bad_config = 無法使用這個 WireGuard 檔案：{detail}
+error.no_servers = 這個位置目前沒有可用的伺服器。
+error.permission = Kyn VPN 需要您的許可才能設定 VPN。
+error.network = 無法連線到伺服器。Kyn VPN 會持續重試。
+error.network.final = 無法連線到伺服器。
+error.interface = 系統不允許啟動 VPN：{detail}
+
+locations.title = 位置
+locations.automatic = 自動
+locations.automatic.hint = 為您選擇最快的位置
+locations.favourites = 我的最愛
+locations.all = 所有位置
+locations.ms = {ms} ms
+locations.offline = 無法使用
+locations.empty = 無法載入位置清單。
+locations.retry = 再試一次
+locations.favourite.add = 將 {name} 加入我的最愛
+locations.favourite.remove = 將 {name} 從我的最愛移除
+locations.refresh = 重新整理
+
+settings.title = 設定
+settings.account = 帳戶
+settings.account.signin = 登入 Kyn VPN
+settings.connection = 連線
+settings.lan = 允許存取區域網路上的裝置
+settings.lan.hint = VPN 開啟時，仍可使用同一個 Wi-Fi 上的印表機、投放等裝置。
+settings.dns = 自訂 DNS 伺服器
+settings.dns.placeholder = 例如 9.9.9.9, 1.1.1.1
+settings.dns.hint = 留空則使用 Kyn VPN 的 DNS。
+settings.dns.apply = 套用
+settings.dns.error = 請輸入以逗號分隔的 IP 位址。
+settings.dns.saved = 已儲存 DNS 伺服器
+settings.killswitch = 網路切斷開關
+settings.killswitch.ios = VPN 未連線時封鎖所有流量
+settings.killswitch.android = Android 可以讓 Kyn VPN 永遠保持開啟，並封鎖不經過它的連線。請開啟系統的 VPN 設定，輕觸 Kyn VPN 旁邊的齒輪圖示，然後開啟「永久連線的 VPN」和「封鎖沒有 VPN 的連線」。
+settings.killswitch.open = 開啟 VPN 設定
+settings.ondemand = 自動連線
+settings.ondemand.hint = 裝置有網路時自動重新連線。
+settings.split = 略過 VPN 的應用程式
+settings.split.none = 無
+settings.split.count.other = {count} 個應用程式
+settings.wireguard = WireGuard 檔案
+settings.wireguard.hint = 使用 WireGuard 設定檔連線到您自己的伺服器。
+settings.wireguard.import = 匯入檔案…
+settings.wireguard.paste = 貼上設定
+settings.wireguard.current = 已匯入：{name}
+settings.wireguard.remove = 移除
+settings.mode = 連線方式
+settings.mode.account = Kyn VPN
+settings.mode.imported = WireGuard 檔案
+settings.about = 關於
+settings.version = 版本 {version}
+settings.reconnect = 正在以新設定重新連線
+
+account.title = 帳戶
+account.plan = 方案
+account.expires = 續訂或到期日
+account.days.other = 還剩 {count} 天
+account.expired = 已到期
+account.manage = 管理帳戶
+account.signout = 登出
+account.unknown = —
+
+split.title = 略過 VPN 的應用程式
+split.hint = 已勾選應用程式的流量不會經過 VPN。
+split.loading = 正在載入應用程式…
+split.empty = 找不到應用程式。
+
+import.title = WireGuard 檔案
+import.hint = 請貼上 WireGuard 設定檔的內容（其中包含 [Interface] 和 [Peer] 兩個區段）。
+import.placeholder = [Interface]…
+import.submit = 匯入
+import.file = 選擇檔案…
+import.done = 已匯入 WireGuard 設定
+import.removed = 已移除 WireGuard 設定
+import.error = Kyn VPN 無法使用這項設定：{detail}
+import.error.read = 無法讀取檔案。
+import.name = WireGuard
+
+notification.channel = VPN 狀態
+notification.disconnect = 中斷連線
+notification.connecting = 正在連線…
+notification.connected = 已連線到 {location}
+notification.reconnecting = 正在重新連線…
+notification.failed = 未連線
+
+back = 返回

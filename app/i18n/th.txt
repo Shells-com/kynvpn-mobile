@@ -1,0 +1,127 @@
+# Kyn VPN ภาษาไทย
+app.name = Kyn VPN
+
+signin.title = เข้าสู่ระบบ
+signin.intro = เข้าสู่ระบบด้วยบัญชี Kyn VPN ของคุณ
+signin.username = อีเมลหรือชื่อผู้ใช้
+signin.password = รหัสผ่าน
+signin.submit = เข้าสู่ระบบ
+signin.working = กำลังเข้าสู่ระบบ…
+signin.forgot = ลืมรหัสผ่านใช่ไหม
+signin.create = สร้างบัญชี
+signin.import = ใช้ไฟล์ WireGuard แทน
+signin.error.empty = ป้อนอีเมลและรหัสผ่านของคุณ
+signin.error.credentials = อีเมลหรือรหัสผ่านไม่ถูกต้อง
+signin.error.network = ติดต่อ Kyn VPN ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง
+signin.error.other = เข้าสู่ระบบไม่สำเร็จ ({detail})
+signin.expired = คุณออกจากระบบแล้ว เข้าสู่ระบบอีกครั้งเพื่อเชื่อมต่อ
+
+home.connect = เชื่อมต่อ
+home.disconnect = ยกเลิกการเชื่อมต่อ
+home.cancel = ยกเลิก
+home.location = ตำแหน่ง
+home.automatic = อัตโนมัติ
+home.settings = การตั้งค่า
+home.offline = ไม่มีการเชื่อมต่ออินเทอร์เน็ต
+home.duration = เชื่อมต่อมาแล้ว {time}
+home.traffic = รับ {down} · ส่ง {up}
+home.inactive = การสมัครใช้บริการของคุณยังไม่มีผล
+home.renew = ต่ออายุ
+
+status.disconnected = ไม่ได้เชื่อมต่อ
+status.connecting = กำลังเชื่อมต่อ…
+status.connecting.to = กำลังเชื่อมต่อกับ {location}…
+status.connected = เชื่อมต่อแล้ว
+status.connected.to = เชื่อมต่อกับ {location} แล้ว
+status.reconnecting = กำลังเชื่อมต่อใหม่…
+status.failed = เชื่อมต่อไม่ได้
+
+error.signed_out = คุณต้องเข้าสู่ระบบอีกครั้ง
+error.no_config = ยังไม่มีการกำหนดค่าสำหรับเชื่อมต่อ
+error.bad_config = ใช้ไฟล์ WireGuard นี้ไม่ได้: {detail}
+error.no_servers = ตำแหน่งนี้ไม่มีเซิร์ฟเวอร์ที่พร้อมใช้งานในขณะนี้
+error.permission = Kyn VPN ต้องได้รับอนุญาตจากคุณเพื่อตั้งค่า VPN
+error.network = ติดต่อเซิร์ฟเวอร์ไม่ได้ Kyn VPN จะลองต่อไปเรื่อยๆ
+error.network.final = ติดต่อเซิร์ฟเวอร์ไม่ได้
+error.interface = ระบบไม่อนุญาตให้เริ่ม VPN: {detail}
+
+locations.title = ตำแหน่ง
+locations.automatic = อัตโนมัติ
+locations.automatic.hint = ตำแหน่งที่เร็วที่สุดสำหรับคุณ
+locations.favourites = รายการโปรด
+locations.all = ตำแหน่งทั้งหมด
+locations.ms = {ms} ms
+locations.offline = ไม่พร้อมใช้งาน
+locations.empty = โหลดรายการตำแหน่งไม่ได้
+locations.retry = ลองอีกครั้ง
+locations.favourite.add = เพิ่ม {name} ในรายการโปรด
+locations.favourite.remove = นำ {name} ออกจากรายการโปรด
+locations.refresh = รีเฟรช
+
+settings.title = การตั้งค่า
+settings.account = บัญชี
+settings.account.signin = เข้าสู่ระบบ Kyn VPN
+settings.connection = การเชื่อมต่อ
+settings.lan = อนุญาตให้เข้าถึงอุปกรณ์ในเครือข่ายภายใน
+settings.lan.hint = เครื่องพิมพ์ การแคสต์ และอุปกรณ์อื่นๆ ใน Wi-Fi ของคุณยังใช้งานได้ขณะเปิด VPN
+settings.dns = เซิร์ฟเวอร์ DNS ที่กำหนดเอง
+settings.dns.placeholder = เช่น 9.9.9.9, 1.1.1.1
+settings.dns.hint = เว้นว่างไว้เพื่อใช้ DNS ของ Kyn VPN
+settings.dns.apply = ใช้
+settings.dns.error = ป้อนที่อยู่ IP โดยคั่นด้วยเครื่องหมายจุลภาค
+settings.dns.saved = บันทึกเซิร์ฟเวอร์ DNS แล้ว
+settings.killswitch = Kill Switch
+settings.killswitch.ios = บล็อกการรับส่งข้อมูลทั้งหมดขณะที่ไม่ได้เชื่อมต่อ VPN
+settings.killswitch.android = Android สามารถเปิด Kyn VPN ไว้ตลอดเวลาและบล็อกการเชื่อมต่อที่ไม่ผ่าน VPN ได้ เปิดการตั้งค่า VPN ของระบบ แตะรูปเฟืองข้าง Kyn VPN แล้วเปิด “การเชื่อมต่อ VPN ตลอดเวลา” และ “บล็อกการเชื่อมต่อโดยไม่ใช้ VPN”
+settings.killswitch.open = เปิดการตั้งค่า VPN
+settings.ondemand = เชื่อมต่ออัตโนมัติ
+settings.ondemand.hint = เชื่อมต่อใหม่ทุกครั้งที่อุปกรณ์มีเครือข่าย
+settings.split = แอปที่ไม่ผ่าน VPN
+settings.split.none = ไม่มี
+settings.split.count.other = {count} แอป
+settings.wireguard = ไฟล์ WireGuard
+settings.wireguard.hint = เชื่อมต่อกับเซิร์ฟเวอร์ของคุณเองด้วยไฟล์การกำหนดค่า WireGuard
+settings.wireguard.import = นำเข้าไฟล์…
+settings.wireguard.paste = วางการกำหนดค่า
+settings.wireguard.current = นำเข้าแล้ว: {name}
+settings.wireguard.remove = ลบออก
+settings.mode = เชื่อมต่อด้วย
+settings.mode.account = Kyn VPN
+settings.mode.imported = ไฟล์ WireGuard
+settings.about = เกี่ยวกับ
+settings.version = เวอร์ชัน {version}
+settings.reconnect = กำลังเชื่อมต่อใหม่ด้วยการตั้งค่าใหม่
+
+account.title = บัญชี
+account.plan = แพ็กเกจ
+account.expires = วันต่ออายุหรือวันหมดอายุ
+account.days.other = เหลืออีก {count} วัน
+account.expired = หมดอายุแล้ว
+account.manage = จัดการบัญชีของคุณ
+account.signout = ออกจากระบบ
+account.unknown = —
+
+split.title = แอปที่ไม่ผ่าน VPN
+split.hint = การรับส่งข้อมูลของแอปที่คุณเลือกจะไม่ผ่าน VPN
+split.loading = กำลังโหลดแอป…
+split.empty = ไม่พบแอป
+
+import.title = ไฟล์ WireGuard
+import.hint = วางเนื้อหาของไฟล์การกำหนดค่า WireGuard (มีส่วน [Interface] และส่วน [Peer])
+import.placeholder = [Interface]…
+import.submit = นำเข้า
+import.file = เลือกไฟล์…
+import.done = นำเข้าการกำหนดค่า WireGuard แล้ว
+import.removed = ลบการกำหนดค่า WireGuard แล้ว
+import.error = Kyn VPN ใช้การกำหนดค่านี้ไม่ได้: {detail}
+import.error.read = อ่านไฟล์ไม่ได้
+import.name = WireGuard
+
+notification.channel = สถานะ VPN
+notification.disconnect = ยกเลิกการเชื่อมต่อ
+notification.connecting = กำลังเชื่อมต่อ…
+notification.connected = เชื่อมต่อกับ {location} แล้ว
+notification.reconnecting = กำลังเชื่อมต่อใหม่…
+notification.failed = ไม่ได้เชื่อมต่อ
+
+back = กลับ

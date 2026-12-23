@@ -1,0 +1,129 @@
+# Kyn VPN, Türkçe.
+app.name = Kyn VPN
+
+signin.title = Giriş yap
+signin.intro = Kyn VPN hesabınızla giriş yapın.
+signin.username = E-posta veya kullanıcı adı
+signin.password = Şifre
+signin.submit = Giriş yap
+signin.working = Giriş yapılıyor…
+signin.forgot = Şifrenizi mi unuttunuz?
+signin.create = Hesap oluştur
+signin.import = Bunun yerine WireGuard dosyası kullan
+signin.error.empty = E-postanızı ve şifrenizi girin.
+signin.error.credentials = E-posta veya şifre hatalı.
+signin.error.network = Kyn VPN'e ulaşılamıyor. Bağlantınızı kontrol edip tekrar deneyin.
+signin.error.other = Giriş yapılamadı ({detail}).
+signin.expired = Oturumunuz kapatıldı. Bağlanmak için tekrar giriş yapın.
+
+home.connect = Bağlan
+home.disconnect = Bağlantıyı kes
+home.cancel = İptal
+home.location = Konum
+home.automatic = Otomatik
+home.settings = Ayarlar
+home.offline = İnternet bağlantısı yok
+home.duration = Bağlantı süresi: {time}
+home.traffic = {down} alındı · {up} gönderildi
+home.inactive = Aboneliğiniz etkin değil.
+home.renew = Yenile
+
+status.disconnected = Bağlı değil
+status.connecting = Bağlanıyor…
+status.connecting.to = Bağlanıyor: {location}…
+status.connected = Bağlandı
+status.connected.to = Bağlandı: {location}
+status.reconnecting = Yeniden bağlanıyor…
+status.failed = Bağlanılamadı
+
+error.signed_out = Tekrar giriş yapmanız gerekiyor.
+error.no_config = Henüz bağlanmak için kullanılacak bir yapılandırma yok.
+error.bad_config = WireGuard dosyası kullanılamıyor: {detail}
+error.no_servers = Bu konumda şu anda kullanılabilir sunucu yok.
+error.permission = Kyn VPN'in VPN'i kurabilmesi için izniniz gerekiyor.
+error.network = Sunucuya ulaşılamıyor. Kyn VPN denemeye devam ediyor.
+error.network.final = Sunucuya ulaşılamıyor.
+error.interface = Sistem VPN'in başlamasına izin vermedi: {detail}
+
+locations.title = Konumlar
+locations.automatic = Otomatik
+locations.automatic.hint = Sizin için en hızlı konum
+locations.favourites = Favoriler
+locations.all = Tüm konumlar
+locations.ms = {ms} ms
+locations.offline = Kullanılamıyor
+locations.empty = Konum listesi yüklenemedi.
+locations.retry = Tekrar dene
+locations.favourite.add = Favorilere ekle: {name}
+locations.favourite.remove = Favorilerden çıkar: {name}
+locations.refresh = Yenile
+
+settings.title = Ayarlar
+settings.account = Hesap
+settings.account.signin = Kyn VPN'e giriş yap
+settings.connection = Bağlantı
+settings.lan = Yerel ağdaki cihazlara erişime izin ver
+settings.lan.hint = VPN açıkken yazıcılar, yayın cihazları ve Wi-Fi ağınızdaki diğer cihazlar erişilebilir kalır.
+settings.dns = Özel DNS sunucuları
+settings.dns.placeholder = Örneğin 9.9.9.9, 1.1.1.1
+settings.dns.hint = Kyn VPN'in kendi DNS'ini kullanmak için boş bırakın.
+settings.dns.apply = Uygula
+settings.dns.error = IP adreslerini virgülle ayırarak girin.
+settings.dns.saved = DNS sunucuları kaydedildi
+settings.killswitch = Kill switch
+settings.killswitch.ios = VPN bağlı değilken tüm trafiği engelle
+settings.killswitch.android = Android, Kyn VPN'i her zaman açık tutabilir ve onsuz bağlantıları engelleyebilir. Sistemin VPN ayarlarını açın, Kyn VPN'in yanındaki dişli simgesine dokunun ve “Her zaman açık VPN” ile “VPN'si olmayan bağlantıları engelle” seçeneklerini açın.
+settings.killswitch.open = VPN ayarlarını aç
+settings.ondemand = Otomatik bağlan
+settings.ondemand.hint = Cihaz bir ağa bağlandığında yeniden bağlan.
+settings.split = VPN'i atlayan uygulamalar
+settings.split.none = Yok
+settings.split.count.one = {count} uygulama
+settings.split.count.other = {count} uygulama
+settings.wireguard = WireGuard dosyası
+settings.wireguard.hint = WireGuard yapılandırma dosyasıyla kendi sunucunuza bağlanın.
+settings.wireguard.import = Dosya içe aktar…
+settings.wireguard.paste = Yapılandırma yapıştır
+settings.wireguard.current = İçe aktarıldı: {name}
+settings.wireguard.remove = Kaldır
+settings.mode = Bağlantı yöntemi
+settings.mode.account = Kyn VPN
+settings.mode.imported = WireGuard dosyası
+settings.about = Hakkında
+settings.version = Sürüm {version}
+settings.reconnect = Yeni ayarlarla yeniden bağlanıyor
+
+account.title = Hesap
+account.plan = Tarife
+account.expires = Yenilenme veya bitiş tarihi
+account.days.one = {count} gün kaldı
+account.days.other = {count} gün kaldı
+account.expired = Süresi doldu
+account.manage = Hesabınızı yönetin
+account.signout = Çıkış yap
+account.unknown = —
+
+split.title = VPN'i atlayan uygulamalar
+split.hint = İşaretlediğiniz uygulamaların trafiği VPN'in dışından geçer.
+split.loading = Uygulamalar yükleniyor…
+split.empty = Uygulama bulunamadı.
+
+import.title = WireGuard dosyası
+import.hint = Bir WireGuard yapılandırma dosyasının içeriğini yapıştırın ([Interface] ve [Peer] bölümleri içerir).
+import.placeholder = [Interface]…
+import.submit = İçe aktar
+import.file = Dosya seç…
+import.done = WireGuard yapılandırması içe aktarıldı
+import.removed = WireGuard yapılandırması kaldırıldı
+import.error = Kyn VPN bu yapılandırmayı kullanamıyor: {detail}
+import.error.read = Dosya okunamadı.
+import.name = WireGuard
+
+notification.channel = VPN durumu
+notification.disconnect = Bağlantıyı kes
+notification.connecting = Bağlanıyor…
+notification.connected = Bağlandı: {location}
+notification.reconnecting = Yeniden bağlanıyor…
+notification.failed = Bağlı değil
+
+back = Geri

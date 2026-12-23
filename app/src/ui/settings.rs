@@ -1,6 +1,6 @@
 //! Settings, the account, split tunnelling and importing a WireGuard file.
 
-use super::{muted, nav_row, page, problem, section};
+use super::{beside, label, muted, nav_row, page, problem, section};
 use crate::i18n::{t, tf, tn};
 use crate::model::{Page, State};
 use kynvpn_core::store::Mode;
@@ -18,7 +18,17 @@ fn toggle(
     on_toggle: impl FnMut(&mut State) + 'static,
 ) -> Element {
     let theme = *cx.theme();
-    let mut lines = vec![switch(cx, title, on, on_toggle)];
+    // The title on as many lines as it takes, the switch at the end.
+    let mut lines = vec![beside(
+        label(cx, title.clone()),
+        vec![
+            Toggle::switch(title, on)
+                .label_visible(false)
+                .view(cx)
+                .on_tap(cx, on_toggle),
+        ],
+        theme.spacing.md,
+    )];
     if let Some(h) = hint {
         lines.push(muted(cx, h));
     }

@@ -1,7 +1,7 @@
 //! Choosing where to connect.
 
 use super::icons::{Icon, icon};
-use super::{muted, page, section};
+use super::{beside, label, muted, page, section};
 use crate::i18n::{t, tf};
 use crate::model::State;
 use kynvpn_core::Region;
@@ -115,11 +115,13 @@ fn choice(
     if let Some(n) = &note {
         text.push(muted(cx, n.clone()));
     }
-    let main = row(vec![badge, column(text).gap(2.0).grow(1.0)])
-        .gap(theme.spacing.md)
-        .align(Align::Start, Align::Center)
-        .grow(1.0)
-        .padding(Insets::symmetric(theme.spacing.md, theme.spacing.md));
+    let main = Element::grid(
+        vec![Track::Auto, Track::fr(1.0)],
+        vec![badge, column(text).gap(2.0)],
+    )
+    .gap(theme.spacing.md)
+    .align(Align::Stretch, Align::Center)
+    .padding(Insets::symmetric(theme.spacing.md, theme.spacing.md));
     let main = if available {
         let pick = id.clone();
         main.on_tap(cx, move |s: &mut State| {
@@ -135,7 +137,7 @@ fn choice(
         main.opacity(0.5)
     };
 
-    let mut line = vec![main];
+    let mut line = Vec::new();
     if selected {
         line.push(icon(Icon::Check, theme.palette.primary, 20.0));
     }
@@ -164,8 +166,7 @@ fn choice(
         // Keep the check marks in one column.
         line.push(Element::boxed(BoxStyle::filled(Color::TRANSPARENT)).width(8.0));
     }
-    row(line)
-        .align(Align::Start, Align::Center)
+    beside(main, line, 0.0)
         .fill(theme.palette.surface)
         .border(
             if selected {

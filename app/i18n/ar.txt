@@ -1,0 +1,137 @@
+# Kyn VPN، بالعربية.
+app.name = Kyn VPN
+
+signin.title = تسجيل الدخول
+signin.intro = سجّل الدخول بحسابك في Kyn VPN.
+signin.username = البريد الإلكتروني أو اسم المستخدم
+signin.password = كلمة المرور
+signin.submit = تسجيل الدخول
+signin.working = جارٍ تسجيل الدخول…
+signin.forgot = هل نسيت كلمة المرور؟
+signin.create = إنشاء حساب
+signin.import = استخدام ملف WireGuard بدلًا من ذلك
+signin.error.empty = أدخل بريدك الإلكتروني وكلمة المرور.
+signin.error.credentials = البريد الإلكتروني أو كلمة المرور غير صحيحة.
+signin.error.network = تعذّر الوصول إلى Kyn VPN. تحقق من اتصالك وحاول مرة أخرى.
+signin.error.other = تعذّر تسجيل الدخول ({detail}).
+signin.expired = تم تسجيل خروجك. سجّل الدخول مرة أخرى للاتصال.
+
+home.connect = اتصال
+home.disconnect = قطع الاتصال
+home.cancel = إلغاء
+home.location = الموقع
+home.automatic = تلقائي
+home.settings = الإعدادات
+home.offline = لا يوجد اتصال بالإنترنت
+home.duration = مدة الاتصال: {time}
+home.traffic = {down} مستلَمة · {up} مرسَلة
+home.inactive = اشتراكك غير نشط.
+home.renew = تجديد
+
+status.disconnected = غير متصل
+status.connecting = جارٍ الاتصال…
+status.connecting.to = جارٍ الاتصال بـ {location}…
+status.connected = متصل
+status.connected.to = متصل بـ {location}
+status.reconnecting = جارٍ إعادة الاتصال…
+status.failed = تعذّر الاتصال
+
+error.signed_out = عليك تسجيل الدخول مرة أخرى.
+error.no_config = لا يوجد بعد ما يمكن الاتصال به.
+error.bad_config = تعذّر استخدام ملف WireGuard: {detail}
+error.no_servers = لا يتوفر خادم في هذا الموقع حاليًا.
+error.permission = يحتاج Kyn VPN إلى إذنك لإعداد VPN.
+error.network = تعذّر الوصول إلى الخادم. يواصل Kyn VPN المحاولة.
+error.network.final = تعذّر الوصول إلى الخادم.
+error.interface = لم يسمح النظام ببدء VPN: {detail}
+
+locations.title = المواقع
+locations.automatic = تلقائي
+locations.automatic.hint = أسرع موقع لك
+locations.favourites = المفضلة
+locations.all = كل المواقع
+locations.ms = {ms} ms
+locations.offline = غير متاح
+locations.empty = تعذّر تحميل قائمة المواقع.
+locations.retry = إعادة المحاولة
+locations.favourite.add = إضافة {name} إلى المفضلة
+locations.favourite.remove = إزالة {name} من المفضلة
+locations.refresh = تحديث
+
+settings.title = الإعدادات
+settings.account = الحساب
+settings.account.signin = تسجيل الدخول إلى Kyn VPN
+settings.connection = الاتصال
+settings.lan = السماح بالوصول إلى أجهزة الشبكة المحلية
+settings.lan.hint = تبقى الطابعات وأجهزة البث وغيرها من الأجهزة على شبكة Wi-Fi متاحة أثناء تشغيل VPN.
+settings.dns = خوادم DNS مخصصة
+settings.dns.placeholder = مثلًا 9.9.9.9, 1.1.1.1
+settings.dns.hint = اتركه فارغًا لاستخدام DNS الخاص بـ Kyn VPN.
+settings.dns.apply = تطبيق
+settings.dns.error = أدخل عناوين IP مفصولة بفواصل.
+settings.dns.saved = تم حفظ خوادم DNS
+settings.killswitch = مفتاح الإنهاء
+settings.killswitch.ios = حظر كل حركة البيانات ما دام VPN غير متصل
+settings.killswitch.android = يستطيع Android إبقاء Kyn VPN مفعّلًا دائمًا وحظر الاتصالات التي لا تمر عبره. افتح إعدادات VPN في النظام، وانقر على رمز الترس بجانب Kyn VPN، ثم فعّل «شبكة VPN قيد التشغيل دائمًا» و«حظر أي اتصالات بدون شبكة افتراضية خاصة».
+settings.killswitch.open = فتح إعدادات VPN
+settings.ondemand = الاتصال تلقائيًا
+settings.ondemand.hint = إعادة الاتصال كلما توفرت شبكة للجهاز.
+settings.split = التطبيقات التي تتجاوز VPN
+settings.split.none = لا شيء
+settings.split.count.zero = {count} تطبيق
+settings.split.count.one = {count} تطبيق
+settings.split.count.two = {count} تطبيقان
+settings.split.count.few = {count} تطبيقات
+settings.split.count.many = {count} تطبيقًا
+settings.split.count.other = {count} تطبيق
+settings.wireguard = ملف WireGuard
+settings.wireguard.hint = اتصل بخادمك الخاص باستخدام ملف إعداد WireGuard.
+settings.wireguard.import = استيراد ملف…
+settings.wireguard.paste = لصق إعداد
+settings.wireguard.current = تم استيراد: {name}
+settings.wireguard.remove = إزالة
+settings.mode = الاتصال باستخدام
+settings.mode.account = Kyn VPN
+settings.mode.imported = ملف WireGuard
+settings.about = حول التطبيق
+settings.version = الإصدار {version}
+settings.reconnect = جارٍ إعادة الاتصال بالإعدادات الجديدة
+
+account.title = الحساب
+account.plan = الخطة
+account.expires = التجديد أو الانتهاء
+account.days.zero = بقي {count} يوم
+account.days.one = بقي {count} يوم
+account.days.two = بقي {count} يومان
+account.days.few = بقيت {count} أيام
+account.days.many = بقي {count} يومًا
+account.days.other = بقي {count} يوم
+account.expired = منتهي الصلاحية
+account.manage = إدارة حسابك
+account.signout = تسجيل الخروج
+account.unknown = —
+
+split.title = التطبيقات التي تتجاوز VPN
+split.hint = حركة بيانات التطبيقات التي تحددها تمر خارج VPN.
+split.loading = جارٍ تحميل التطبيقات…
+split.empty = لم يُعثر على أي تطبيق.
+
+import.title = ملف WireGuard
+import.hint = الصق محتوى ملف إعداد WireGuard (يحتوي على قسم [Interface] وقسم [Peer]).
+import.placeholder = [Interface]…
+import.submit = استيراد
+import.file = اختيار ملف…
+import.done = تم استيراد إعداد WireGuard
+import.removed = تمت إزالة إعداد WireGuard
+import.error = لا يستطيع Kyn VPN استخدام هذا الإعداد: {detail}
+import.error.read = تعذّرت قراءة الملف.
+import.name = WireGuard
+
+notification.channel = حالة VPN
+notification.disconnect = قطع الاتصال
+notification.connecting = جارٍ الاتصال…
+notification.connected = متصل بـ {location}
+notification.reconnecting = جارٍ إعادة الاتصال…
+notification.failed = غير متصل
+
+back = رجوع
