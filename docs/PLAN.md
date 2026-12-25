@@ -96,7 +96,7 @@ handshake test, Stipple app with a preview controller. Builds for
       both sides (`crates/kynvpn-tunnel/tests/linux_tun.rs`, run as root in
       CI): ping, a full-size packet, 8 MiB of TCP each way.
 
-### M2: Android (done, tested on emulators: Android 8, 11, 13 and 15)
+### M2: Android (done, tested on emulators: Android 7, 8, 11, 13 and 15)
 - [x] `KynVpnService extends VpnService`: native methods into the `.so`;
       `Builder` from the session's interface (addresses, routes, DNS, MTU),
       `establish()`, `protect()` the UDP socket.
@@ -115,9 +115,9 @@ handshake test, Stipple app with a preview controller. Builds for
 - [x] Before Android 12: on Android 8 and 11 emulators the tile starts the
       service in a process with no activity, which reads the account's
       token and connects (Stipple has the `JavaVM` from `JNI_OnLoad`).
-- [x] The oldest Android is 8.0 (`min-sdk = 26`). On Android 7 the app
-      starts and signs in but can't ask for the VPN's consent, as
-      Stipple's own classes don't load there (stipple#111).
+- [x] The oldest Android is 7.0 (`min-sdk = 24`), the first with tiles
+      an app can add: on its emulator the app asks for the VPN's consent
+      and connects, and the tile turns the VPN on with the app stopped.
 - [ ] A physical device.
 
 ### M3: iOS (written; builds and packages; not yet run on a device)
@@ -172,13 +172,10 @@ is found).
 - [x] The brand's icon, redrawn as vectors from the desktop client's
       (`app/icons`; one colour for Android's themed icons, the status bar
       and the tile).
-- [x] The desktop client's languages: 17 offered, Arabic among them
-      (mirrored; the app gives Stipple the system's Arabic font).
-      `tests/languages.rs` walks the app in each and checks that nothing
-      runs off the screen or over other text.
-- [ ] Thai: translated, with its line breaking; not offered, as Stipple
-      puts the vowels and tone marks beside their letters with Android's
-      font (stipple#110).
+- [x] The desktop client's 18 languages, Arabic (mirrored) and Thai among
+      them. `tests/languages.rs` walks the app in each and checks that
+      nothing runs off the screen or over other text. The Thai catalog
+      marks where its lines may break (`tools/thai-breaks.swift`).
 - [x] CI for both platforms (`.github/workflows/ci.yml`): tests, lints,
       the Linux TUN test, the Android bundle and APK (signed with the
       upload key when the repository has it as secrets), the iOS app, whose
@@ -192,21 +189,15 @@ is found).
 
 Nothing is waited for. What the scaffold needed shipped in Stipple 0.0.10
 (stipple#67 to #72) and pktkit 0.1.14 (pktkit-rs#12 to #14); what was
-found while building the app shipped in Stipple 0.0.11, and the workarounds
-for it are gone:
+found while building the app shipped in Stipple 0.0.11 and 0.0.12, and the
+workarounds for it are gone:
 
 | Ticket | What | Now |
 |---|---|---|
 | [stipple#103](https://github.com/KarpelesLab/stipple/issues/103) | Android 13+: `permission::request(Notifications)` never asked | The app asks through it |
 | [stipple#104](https://github.com/KarpelesLab/stipple/issues/104) | A service-only process had no `JavaVM` in Stipple before Android 12 | `JNI_OnLoad` calls `platform::android::set_java_vm` |
 | [stipple#105](https://github.com/KarpelesLab/stipple/issues/105) | A simulator build with a restricted entitlement didn't launch | Launches as packaged |
-
-Found with the other languages, open, and worked around where that is
-possible:
-
-| Ticket | What | Meanwhile |
-|---|---|---|
-| [stipple#108](https://github.com/KarpelesLab/stipple/issues/108) | Full-width punctuation in Japanese and Chinese has no width, and what follows is drawn over it | `ui/text.rs` gives each mark its square back in text it lays out; labels and placeholders avoid such marks mid-line |
-| [stipple#109](https://github.com/KarpelesLab/stipple/issues/109) | Text wraps at spaces only: not in Japanese, Chinese or Thai | `ui/text.rs` lays such text out as a wrapping row of the pieces a line may break between (Thai from a word list, `i18n/th.words`) |
-| [stipple#110](https://github.com/KarpelesLab/stipple/issues/110) | No font for Arabic or Thai on Android; with one, Thai's marks are misplaced | `platform::font()` adds the system's Arabic font; Thai is left out of the list (`i18n.rs`, `Cargo.toml`) |
-| [stipple#111](https://github.com/KarpelesLab/stipple/issues/111) | On Android 7 Stipple's run-time classes don't load: no activity results, so no VPN consent | `min-sdk = 26` |
+| [stipple#108](https://github.com/KarpelesLab/stipple/issues/108) | Full-width punctuation in Japanese and Chinese had no width | The catalogs use it as those languages do |
+| [stipple#109](https://github.com/KarpelesLab/stipple/issues/109) | Text wrapped at spaces only: not in Japanese, Chinese or Thai | Stipple wraps the text; `ui/text.rs` only lays out centred lines, which Stipple doesn't |
+| [stipple#110](https://github.com/KarpelesLab/stipple/issues/110) | No font for Arabic or Thai on Android, and Thai's marks misplaced | The app sets no font; Thai is offered |
+| [stipple#111](https://github.com/KarpelesLab/stipple/issues/111) | On Android 7 Stipple's run-time classes didn't load: no VPN consent | `min-sdk = 24` |

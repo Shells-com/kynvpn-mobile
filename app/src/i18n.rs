@@ -9,7 +9,7 @@ use stipple::locale::{Catalog, negotiate};
 use stipple::platform;
 
 /// The catalogs: the desktop client's languages. The first is the fallback.
-const CATALOGS: [(&str, &str); 17] = [
+const CATALOGS: [(&str, &str); 18] = [
     ("en", include_str!("../i18n/en.txt")),
     ("ar", include_str!("../i18n/ar.txt")),
     ("da", include_str!("../i18n/da.txt")),
@@ -24,16 +24,11 @@ const CATALOGS: [(&str, &str); 17] = [
     ("pl", include_str!("../i18n/pl.txt")),
     ("pt", include_str!("../i18n/pt.txt")),
     ("ru", include_str!("../i18n/ru.txt")),
+    ("th", include_str!("../i18n/th.txt")),
     ("tr", include_str!("../i18n/tr.txt")),
     ("zh-Hans", include_str!("../i18n/zh-Hans.txt")),
     ("zh-Hant", include_str!("../i18n/zh-Hant.txt")),
 ];
-
-/// Translated, and waiting for Stipple to draw it: with Android's Thai
-/// font the vowels and tone marks land beside their letters (stipple#110).
-/// Checked with the others by the tests, so it is ready when that is fixed.
-#[cfg(test)]
-const WAITING: [(&str, &str); 1] = [("th", include_str!("../i18n/th.txt"))];
 
 /// The languages there is a catalog for. The first is the fallback.
 pub const LANGUAGES: [&str; CATALOGS.len()] = {
@@ -125,9 +120,8 @@ mod tests {
     use super::*;
     use std::collections::BTreeSet;
 
-    /// Every catalog in the repository, offered or not.
     fn all() -> Vec<(&'static str, &'static str)> {
-        CATALOGS.iter().chain(WAITING.iter()).copied().collect()
+        CATALOGS.to_vec()
     }
 
     fn keys(text: &str) -> BTreeSet<String> {
@@ -224,15 +218,20 @@ mod tests {
         }
     }
 
-    /// Stipple draws the full-width marks that sit in the middle of their
-    /// square out of place (stipple#108), and nothing in the app makes up
-    /// for it: the catalogs use the narrow ones.
+    /// Thai has no spaces between its words: the catalog marks where a
+    /// line may break with U+200B (`tools/thai-breaks.swift`, to run again
+    /// after a change), so no stretch of it is longer than a long word.
     #[test]
-    fn no_full_width_marks_stipple_misplaces() {
-        for (lang, text) in all() {
-            for mark in ['：', '；', '！', '？'] {
-                assert!(!text.contains(mark), "{lang} has {mark}");
-            }
+    fn thai_says_where_its_lines_break() {
+        let thai = CATALOGS.iter().find(|(lang, _)| *lang == "th").unwrap().1;
+        assert!(thai.contains('\u{200B}'));
+        for line in thai.lines() {
+            let longest = line
+                .split(|c| !matches!(c as u32, 0x0E00..=0x0E7F))
+                .map(|run| run.chars().count())
+                .max()
+                .unwrap_or(0);
+            assert!(longest <= 16, "no break marked in: {line}");
         }
     }
 

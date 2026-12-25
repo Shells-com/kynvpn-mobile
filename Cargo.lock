@@ -470,11 +470,13 @@ checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
 
 [[package]]
 name = "stipple"
-version = "0.0.11"
+version = "0.0.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dde7f7c6503ce547fc42e91ffdcadf85cb87299896b620a5d9aafb47c38aa3c3"
+checksum = "2ceaac8507eeaacd03103818e472117777f1ee976a3e40136b3c8a815aa4632b"
 dependencies = [
+ "compcol 0.8.3",
  "dlsym",
+ "intl",
  "oxideav-bmp",
  "oxideav-core",
  "oxideav-gif",

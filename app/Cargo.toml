@@ -57,8 +57,7 @@ icon = "icons/app.svg"
 icon-background = "#0c0611"
 orientations = ["portrait"]
 # The first is the development language; each has a catalog in i18n/.
-# Not yet "th", which is translated too: see src/i18n.rs.
-languages = ["en", "ar", "da", "de", "es", "fr", "it", "ja", "ko", "nb", "nl", "pl", "pt", "ru", "tr", "zh-Hans", "zh-Hant"]
+languages = ["en", "ar", "da", "de", "es", "fr", "it", "ja", "ko", "nb", "nl", "pl", "pt", "ru", "th", "tr", "zh-Hans", "zh-Hant"]
 
 [package.metadata.stipple.ios]
 minimum-os = "15.0"
@@ -83,9 +82,8 @@ entitlements = "ios/tunnel.entitlements"
 
 [package.metadata.stipple.android]
 lib-name = "kynvpn"
-# Android 8.0. On Android 7 Stipple's own classes don't load (stipple#111),
-# and without them the VPN's consent can't be asked for.
-min-sdk = 26
+# Android 7.0, the first with quick settings tiles an app can add.
+min-sdk = 24
 permissions = ["INTERNET", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_SYSTEM_EXEMPTED", "POST_NOTIFICATIONS"]
 # ACCESS_NETWORK_STATE: the offline banner, and the service's own watch on
 # the networks under the tunnel.

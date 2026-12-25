@@ -77,39 +77,3 @@ pub fn store() -> Store {
 pub fn api() -> Api {
     Api::new(Arc::new(Https))
 }
-
-/// The font the app draws with: the system's, and behind it the system's
-/// Arabic font, which Stipple doesn't find by itself (stipple#110). By its
-/// name on Android and on Apple's systems; a family the system hasn't is
-/// skipped. `None` where there is no system font at all (Stipple then does
-/// without).
-pub fn font() -> Option<stipple::render::Font> {
-    use stipple::render::{Font, FontStyle};
-    const SCRIPTS: [(char, &[&str]); 1] = [(
-        'ع',
-        &[
-            "Noto Naskh Arabic UI",
-            "Noto Naskh Arabic",
-            // Apple's, under the names their files give.
-            ".SF Arabic",
-            ".Geeza Pro Interface",
-            "Geeza Pro",
-        ],
-    )];
-    let base = Font::system_default()?;
-    let more: Vec<Font> = SCRIPTS
-        .iter()
-        .filter(|(letter, _)| !base.has_glyph(*letter))
-        .filter_map(|(letter, families)| {
-            families
-                .iter()
-                .filter_map(|name| Font::from_family(name, FontStyle::NORMAL).ok())
-                .find(|font| font.has_glyph(*letter))
-        })
-        .collect();
-    Some(if more.is_empty() {
-        base
-    } else {
-        base.with_fallbacks(&more)
-    })
-}

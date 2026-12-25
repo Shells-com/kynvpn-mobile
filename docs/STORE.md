@@ -33,7 +33,7 @@ prices, terms) is the service's to state, at https://www.kynvpn.com/.
 >
 > A Kyn VPN account is needed to use Kyn VPN's servers.
 
-The app is in 17 languages (see `app/Cargo.toml`); the listing can be
+The app is in 18 languages (see `app/Cargo.toml`); the listing can be
 translated into the same ones. Screenshots of every screen in every language
 come from the tests:
 

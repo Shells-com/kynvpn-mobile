@@ -17,8 +17,8 @@ your own.
 | `app` | The Stipple app (`cdylib` for Android, binary for iOS and a desktop preview) and the bridge to each platform's VPN service |
 | `app/android` | `KynVpnService` and the Quick Settings tile (Java), their manifest entries and icon, packaged by `cargo stipple` |
 | `app/src/ios`, `app/ios` | The iOS Packet Tunnel extension and the entitlements |
-| `app/i18n` | The app's strings, in the desktop client's 18 languages (17 offered: see `docs/PLAN.md`) |
-| `tools` | `thai-words.swift`: the word list the app breaks Thai lines with |
+| `app/i18n` | The app's strings, in the desktop client's 18 languages |
+| `tools` | `thai-breaks.swift`: marks where lines may break in the Thai catalog |
 | `docs/PLAN.md` | Architecture and what is left to do |
 
 ## Building and testing
