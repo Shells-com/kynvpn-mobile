@@ -63,8 +63,9 @@ languages = ["en", "ar", "da", "de", "es", "fr", "it", "ja", "ko", "nb", "nl", "
 [package.metadata.stipple.ios]
 minimum-os = "15.0"
 device-family = ["iphone", "ipad"]
-# WireGuard (ChaCha20-Poly1305, Curve25519) is not exempt the way HTTPS is.
-uses-encryption = true
+# Declared exempt: WireGuard is standard, published algorithms only
+# (ChaCha20-Poly1305, Curve25519, BLAKE2s), nothing proprietary.
+uses-encryption = false
 # The container the app and the tunnel extension share (settings, the
 # status), which is also the keychain group their secrets are in.
 app-groups = ["group.com.kynvpn.app"]

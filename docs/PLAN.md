@@ -144,9 +144,8 @@ is found).
       `com.kynvpn.app.tunnel` (Network Extensions, the app group
       `group.com.kynvpn.app`) and their profiles in the E Shells Inc. team
       (`STIPPLE_IOS_TEAM_ID=VMDDRAJZ7W cargo stipple ios --bin kynvpn`).
-- [ ] The upload (`STIPPLE_IOS_UPLOAD=1`): App Store Connect has no app
-      record for `com.kynvpn.app` yet, and one can only be made on its
-      website.
+- [x] The upload (`STIPPLE_IOS_UPLOAD=1`): 0.1.0 (1) is in App Store
+      Connect, signed through Xcode.
 - [ ] **A device** (through TestFlight once uploaded). Expect to fix things
       there: the block and message signatures were written from the
       headers, not run.
@@ -182,8 +181,8 @@ is found).
       simulator build is launched.
 - [x] What the stores ask (`docs/STORE.md`): the listing's text and the
       declarations a VPN app makes.
-- [ ] An upload key for Google Play, and the app's records in the Play
-      Console and in App Store Connect.
+- [ ] An upload key for Google Play, and the app's record in the Play
+      Console.
 
 ## Upstream
 

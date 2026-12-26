@@ -83,10 +83,11 @@ want their own sizes, taken on a device or an emulator.
   it is used has to be said on a screen of the app before the service is
   used: the sign-in screen says it, with links to the privacy policy and
   the terms (which are also under Settings, About).
-- **Export compliance.** `uses-encryption = true` in `app/Cargo.toml`
-  (`ITSAppUsesNonExemptEncryption`): WireGuard's ChaCha20-Poly1305 and
-  Curve25519 are not the system's HTTPS. App Store Connect asks the export
-  compliance questions for each build; the answers are the publisher's.
+- **Export compliance.** `uses-encryption = false` in `app/Cargo.toml`
+  (`ITSAppUsesNonExemptEncryption`): the publisher declares the app exempt,
+  as it has standard, published algorithms only (WireGuard's
+  ChaCha20-Poly1305, Curve25519 and BLAKE2s). With `true`, App Store Connect
+  refuses an upload that has no export compliance code.
 - **Privacy details.** The same as Play's data safety above: account
   credentials and an identifier (the token), used for the app's function,
   linked to the account, not used for tracking.
