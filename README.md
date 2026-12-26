@@ -104,7 +104,7 @@ The simulator runs the app but not the tunnel:
 ```sh
 cargo stipple ios --bin kynvpn --simulator --features test-token
 SIMCTL_CHILD_KYNVPN_TEST=signin,connect xcrun simctl launch booted com.kynvpn.app
-SIMCTL_CHILD_KYNVPN_TUNNEL_SELFTEST=1 xcrun simctl spawn booted "…/Tunnel.appex/tunnel"
+SIMCTL_CHILD_KYNVPN_TUNNEL_SELFTEST=1 xcrun simctl spawn booted "…/Tunnel.appex/Tunnel"
 ```
 
 ## License

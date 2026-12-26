@@ -173,7 +173,7 @@ jobs:
           sleep 10
           # Still running: it launched and didn't crash.
           xcrun simctl spawn "$udid" launchctl list | grep -q "UIKitApplication:com.kynvpn.app"
-          SIMCTL_CHILD_KYNVPN_TUNNEL_SELFTEST=1 xcrun simctl spawn "$udid" "$app/PlugIns/Tunnel.appex/tunnel" | tee selftest.txt
+          SIMCTL_CHILD_KYNVPN_TUNNEL_SELFTEST=1 xcrun simctl spawn "$udid" "$app/PlugIns/Tunnel.appex/Tunnel" | tee selftest.txt
           ! grep -q "false" selftest.txt
           grep -q "true" selftest.txt
       - name: Package for a device (ad hoc)

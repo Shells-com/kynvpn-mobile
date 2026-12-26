@@ -5,6 +5,6 @@ fn main() {
     kynvpn::ios::provider::main();
     #[cfg(not(target_os = "ios"))]
     eprintln!(
-        "tunnel is the iOS Packet Tunnel extension: package the app with `cargo stipple ios`."
+        "Tunnel is the iOS Packet Tunnel extension: package the app with `cargo stipple ios`."
     );
 }

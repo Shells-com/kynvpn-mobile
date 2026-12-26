@@ -20,9 +20,10 @@ name = "kynvpn"
 path = "src/main.rs"
 
 # The iOS Packet Tunnel extension (PlugIns/Tunnel.appex), where the tunnel
-# runs on iOS. Elsewhere it only says what it is.
+# runs on iOS. Elsewhere it only says what it is. Named as its bundle is:
+# App Store Connect wants the executable called what the .appex is.
 [[bin]]
-name = "tunnel"
+name = "Tunnel"
 path = "src/bin/tunnel.rs"
 
 [features]
@@ -74,11 +75,13 @@ entitlements = "ios/app.entitlements"
 # Signed for a device with STIPPLE_IOS_PROVISIONING_PROFILE_TUNNEL.
 [[package.metadata.stipple.ios.extension]]
 name = "Tunnel"
-bin = "tunnel"
+bin = "Tunnel"
 point = "com.apple.networkextension.packet-tunnel"
 principal-class = "PacketTunnelProvider"
 app-groups = true
 entitlements = "ios/tunnel.entitlements"
+# What App Store Connect asks of every bundle with a 64-bit binary.
+info = { UIRequiredDeviceCapabilities = ["arm64"] }
 
 [package.metadata.stipple.android]
 lib-name = "kynvpn"
